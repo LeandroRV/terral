@@ -1,0 +1,69 @@
+import { avaliar } from '../nucleo/nota.js';
+import { melhorJanela } from '../nucleo/janela.js';
+import { horarios } from '../perfil.js';
+import { agoraEmFloripa } from '../dados/api.js';
+
+export const metros = (v) => (v === null ? '–' : `${v.toFixed(1).replace('.', ',')} m`);
+export const decimal = (v) => (v === null ? '–' : v.toFixed(1).replace('.', ','));
+export const inteiro = (v, unidade = '') => (v === null ? '–' : `${Math.round(v)}${unidade}`);
+
+export function nomeDoDia(data, curto = false) {
+  const hoje = agoraEmFloripa().data;
+  const passo = Math.round((Date.parse(data) - Date.parse(hoje)) / 864e5);
+  if (passo === 0) return 'Hoje';
+  if (passo === 1) return 'Amanhã';
+  const nome = new Intl.DateTimeFormat('pt-BR', { weekday: curto ? 'short' : 'long', timeZone: 'UTC' })
+    .format(new Date(`${data}T12:00:00Z`)).replace('.', '');
+  return `${nome} ${Number(data.slice(8))}`;
+}
+
+/** Dias de hoje em diante. A previsão guardada pode ter dias que já passaram. */
+export const diasValidos = (dias) => dias.filter((d) => d.data >= agoraEmFloripa().data);
+
+/** Avalia todas as horas de um pico em um dia e acha a melhor janela. */
+export function analisar(pico, dia, perfil) {
+  const agora = agoraEmFloripa();
+  const horas = dia.horas.map((h) => {
+    const avaliacao = avaliar(h, pico, perfil);
+    return { ...h, avaliacao, nota: avaliacao?.valor ?? null };
+  });
+  const janela = melhorJanela(horas, {
+    nascer: dia.nascer, por: dia.por, ...horarios(perfil, dia.data),
+    agora: dia.data === agora.data ? agora.hora : null,
+  });
+  const melhor = janela ? horas.find((h) => h.hora === janela.melhorHora) : null;
+  return { pico, horas, janela, melhor };
+}
+
+export const seletorDeDias = (dias, escolhido, base) => `
+  <nav class="dias" aria-label="Dia da previsão">
+    ${dias.map((d) => `<a href="#${base}?dia=${d.data}" ${d.data === escolhido ? 'aria-current="date"' : ''}>${nomeDoDia(d.data, true)}</a>`).join('')}
+  </nav>`;
+
+export function estadoDosDados({ em, antiga }) {
+  const quando = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(em);
+  return `<p class="estado ${antiga ? 'antiga' : ''}">${antiga ? `Sem conexão. Previsão de ${quando}.` : `Previsão de ${quando}.`}
+    <button type="button" class="ligacao" data-atualizar>Atualizar</button></p>`;
+}
+
+export const ligarAtualizar = (tela) => tela.querySelector('[data-atualizar]')
+  ?.addEventListener('click', () => tela.dispatchEvent(new CustomEvent('terral:atualizar')));
+
+/**
+ * A praia vista de cima, norte para cima: a terra, a ondulação chegando e o vento.
+ * É a geometria que decide a nota.
+ */
+export function carta(pico, hora, tamanho = 72) {
+  // O vento terral vem da terra: a terra fica do lado de onde ele sopra.
+  const vento = hora?.avaliacao?.vento;
+  const ondas = hora && hora.direcao !== null ? `
+    <g transform="rotate(${hora.direcao} 50 50)" class="carta-onda">
+      <path d="M36 12q14 9 28 0M38 23q12 8 24 0M41 34q9 6 18 0"/></g>` : '';
+  const seta = hora && hora.ventoDirecao !== null ? `
+    <g transform="rotate(${hora.ventoDirecao} 50 50)" class="carta-vento ${vento ?? ''}">
+      <path d="M50 8V56M42 47l8 10 8-10"/></g>` : '';
+  return `<svg class="carta" viewBox="0 0 100 100" width="${tamanho}" height="${tamanho}" aria-hidden="true">
+    <circle class="carta-mar" cx="50" cy="50" r="48"/>
+    <path class="carta-terra" d="M2 50a48 48 0 0 1 96 0q-24-9-48 0t-48 0z" transform="rotate(${pico.terral} 50 50)"/>
+    ${ondas}${seta}</svg>`;
+}

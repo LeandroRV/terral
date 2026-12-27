@@ -1,0 +1,23 @@
+# Terral
+
+App pessoal que responde: **onde e a que horas eu surfo hoje na Grande Florianópolis?**
+
+Abra em <https://leandrorv.github.io/terral/> e, no celular, use "Adicionar à tela de início".
+
+## O que faz
+- Ordena 18 picos por dia, com a melhor janela de cada um
+- Mostra onda, vento e maré hora a hora, em até 10 dias
+- Ajusta a nota ao seu nível, tamanho de onda, horários e bairro
+- Abre sem internet com a última previsão
+
+O perfil fica só no aparelho. As fichas marcadas "a confirmar" são estimativas.
+
+## Desenvolver
+Não há build nem dependências. No Windows: `powershell -File scripts/servir.ps1` e abra <http://localhost:8123/>.
+
+Testes: `npm test` (Node 22) ou <http://localhost:8123/tests/navegador.html>, sem Node.
+
+Cada envio para `main` roda os testes e publica no GitHub Pages.
+
+## Dados
+Previsão da [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, API grátis para uso não comercial). A previsão não substitui a avaliação do mar no local.

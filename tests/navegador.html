@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Testes no navegador</title>
+<p>Roda os mesmos testes sem Node. Abra pelo scripts/servir.ps1.</p>
+<ul id="saida"></ul>
+<script type="importmap">{ "imports": { "node:test": "./apoio/teste.js", "node:assert/strict": "./apoio/afirmar.js" } }</script>
+<script type="module">
+  import { resultados } from 'node:test';
+  await import('./nota.test.js');
+  await import('./janela.test.js');
+  await import('./picos.test.js');
+  document.querySelector('#saida').append(...resultados.map(({ nome, erro }) => {
+    const li = document.createElement('li');
+    li.textContent = `${erro ? 'FALHOU' : 'ok'}: ${nome}${erro ? ` (${erro.message})` : ''}`;
+    return li;
+  }));
+  document.title = `${resultados.filter((r) => r.erro).length} falhas em ${resultados.length} testes`;
+</script>
