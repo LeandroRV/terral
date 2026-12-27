@@ -3,7 +3,7 @@
 const CACHE = 'terral-v1';
 const ARQUIVOS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'icons/icone.svg', 'icons/icone-192.png',
-  'js/app.js', 'js/perfil.js', 'js/dados/picos.js', 'js/dados/api.js', 'js/nucleo/nota.js', 'js/nucleo/janela.js',
+  'js/app.js', 'js/perfil.js', 'js/favoritos.js', 'js/dados/picos.js', 'js/dados/api.js', 'js/nucleo/nota.js', 'js/nucleo/janela.js', 'js/nucleo/destaques.js',
   'js/telas/comum.js', 'js/telas/hoje.js', 'js/telas/pico.js', 'js/telas/perfil.js',
 ];
 

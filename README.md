@@ -7,6 +7,7 @@ Abra em <https://leandrorv.github.io/terral/> e, no celular, use "Adicionar à t
 ## O que faz
 - Ordena 18 picos por dia, com a melhor janela de cada um
 - Mostra onda, vento e maré hora a hora, em até 10 dias
+- Guarda seus picos favoritos e mostra todos no carrossel de destaques
 - Ajusta a nota ao seu nível, tamanho de onda, horários e bairro
 - Abre sem internet com a última previsão
 

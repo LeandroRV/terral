@@ -9,6 +9,7 @@
   await import('./nota.test.js');
   await import('./janela.test.js');
   await import('./picos.test.js');
+  await import('./destaques.test.js');
   document.querySelector('#saida').append(...resultados.map(({ nome, erro }) => {
     const li = document.createElement('li');
     li.textContent = `${erro ? 'FALHOU' : 'ok'}: ${nome}${erro ? ` (${erro.message})` : ''}`;

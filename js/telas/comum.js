@@ -67,3 +67,13 @@ export function carta(pico, hora, tamanho = 72) {
     <path class="carta-terra" d="M2 50a48 48 0 0 1 96 0q-24-9-48 0t-48 0z" transform="rotate(${pico.terral} 50 50)"/>
     ${ondas}${seta}</svg>`;
 }
+
+export const ESTRELA = `<svg class="estrela" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+  <path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.500 9.500l6.600-.8z"/></svg>`;
+
+/** Mostra o dia escolhido na faixa de dias sem mexer na rolagem da página. */
+export function centralizarDia(tela) {
+  const faixa = tela.querySelector('.dias');
+  const dia = faixa?.querySelector('[aria-current]');
+  if (dia) faixa.scrollLeft = dia.offsetLeft - faixa.offsetLeft - (faixa.clientWidth - dia.offsetWidth) / 2;
+}

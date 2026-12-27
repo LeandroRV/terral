@@ -1,8 +1,9 @@
 import { picoPorId } from '../dados/picos.js';
 import { agoraEmFloripa } from '../dados/api.js';
+import { alternarFavorito, ehFavorito } from '../favoritos.js';
 import { rotulo, rumo } from '../nucleo/nota.js';
 import { lerPerfil } from '../perfil.js';
-import { analisar, carta, decimal, diasValidos, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
+import { analisar, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
 
 const L = 336; // largura do desenho
 const MARGEM = 24;
@@ -22,7 +23,9 @@ export function telaPico(tela, dados, id, diaPedido) {
 
   tela.innerHTML = `
     ${seletorDeDias(dias, dia.data, `/pico/${id}`)}
-    <h1>${pico.nome}</h1>
+    <div class="titulo"><h1>${pico.nome}</h1>
+      <button type="button" class="favorito" aria-pressed="false">${ESTRELA}<span>Favoritar</span></button></div>
+    <p class="recado" role="status"></p>
     <p class="sub">${pico.cidade}. ${janela
       ? `Melhor janela: <strong>${janela.inicio}h às ${janela.fim}h</strong>, nota ${decimal(janela.nota)}.`
       : 'Sem horário com luz dentro dos seus horários neste dia.'}</p>
@@ -67,7 +70,8 @@ export function telaPico(tela, dados, id, diaPedido) {
   tela.querySelector('#graficos').addEventListener('pointermove', apontar);
   mostrar();
   ligarAtualizar(tela);
-  tela.querySelector('.dias [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  centralizarDia(tela);
+  ligarFavorito(tela, pico);
 }
 
 function leitura(pico, h) {
@@ -128,3 +132,22 @@ const ficha = (pico) => `<section class="ficha"><h2>Ficha do pico</h2>
     ${pico.perigos ? `<dt>Cuidado</dt><dd>${pico.perigos}</dd>` : ''}</dl>
   ${pico.nota ? `<p>${pico.nota}</p>` : ''}
   ${pico.fonte ? `<p><a href="${pico.fonte}" rel="noreferrer">Fonte: surf-forecast.com</a></p>` : ''}</section>`;
+
+function ligarFavorito(tela, pico) {
+  const botao = tela.querySelector('.favorito');
+  const recado = tela.querySelector('.recado');
+  const mostrar = (salvo) => {
+    botao.setAttribute('aria-pressed', salvo);
+    botao.querySelector('span').textContent = salvo ? 'Favorito' : 'Favoritar';
+  };
+  mostrar(ehFavorito(pico.id));
+  botao.addEventListener('click', () => {
+    try {
+      const salvo = alternarFavorito(pico.id);
+      mostrar(salvo);
+      recado.textContent = salvo ? `${pico.nome} agora aparece nos destaques.` : `${pico.nome} saiu dos favoritos.`;
+    } catch {
+      recado.textContent = 'O navegador bloqueou o armazenamento, então o favorito não foi salvo.';
+    }
+  });
+}
