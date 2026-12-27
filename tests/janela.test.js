@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { melhorJanela } from '../js/nucleo/janela.js';
+import { faltaPrevisao, melhorJanela } from '../js/nucleo/janela.js';
 
 const sol = { nascer: '2026-12-27T05:18', por: '2026-12-27T19:10' };
 const dia = (notas, padrao = 2) => Array.from({ length: 24 }, (_, hora) => ({ hora, nota: hora in notas ? notas[hora] : padrao }));
@@ -24,4 +24,10 @@ test('sem dados ou sem luz não há janela', () => {
 });
 test('a janela não atravessa hora sem previsão', () => {
   assert.deepEqual(melhorJanela(dia({ 8: 7, 9: null, 10: 7.5 }), sol), { inicio: 10, fim: 11, nota: 7.5, melhorHora: 10 });
+});
+test('falta de previsão é diferente de falta de horas', () => {
+  assert.equal(faltaPrevisao(dia({}, null), sol), true);
+  assert.equal(faltaPrevisao(dia({ 9: 5 }, null), sol), false);
+  assert.equal(faltaPrevisao(dia({}, null), { ...sol, agora: 21 }), false);
+  assert.equal(faltaPrevisao(dia({ 2: 8 }, null), sol), true);
 });

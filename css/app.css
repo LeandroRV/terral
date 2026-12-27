@@ -98,6 +98,7 @@ figure text { font-size: 9px; fill: var(--tinta-2); }
 .barra { fill: var(--lateral); }
 .barra.na-janela, .barra.terral { fill: var(--terral); }
 .barra.maral { fill: var(--maral); }
+.barra.sem-direcao { fill: var(--traco); }
 .linha { fill: none; stroke: var(--acento); stroke-width: 2; stroke-linejoin: round; }
 .cursor { stroke: var(--tinta); stroke-width: 1; }
 .legenda { display: flex; gap: 1rem; margin: .25rem 0 0; padding: 0; list-style: none; font-size: .875rem; }
