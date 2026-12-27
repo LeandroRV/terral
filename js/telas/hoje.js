@@ -8,6 +8,7 @@ import { analisar, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoD
 const PESO_DA_DISTANCIA = 0.015; // pontos por km, só para ordenar
 
 const frase = (motivos) => `${motivos.join(', ').replace(/^./, (l) => l.toUpperCase())}.`;
+const semJanela = (semPrevisao) => (semPrevisao ? 'Sem previsão para este dia.' : 'Sem horário livre com luz neste dia.');
 const ordem = (a) => (a.janela ? a.janela.nota - PESO_DA_DISTANCIA * (a.km ?? 0) : -1);
 
 export function telaHoje(tela, dados, diaPedido) {
@@ -30,7 +31,7 @@ export function telaHoje(tela, dados, diaPedido) {
   let data = dias.some((d) => d.data === diaPedido) ? diaPedido : dias[0].data;
   let analises = analisarTodos(data);
   // Quando hoje já acabou e ninguém escolheu o dia, abre em amanhã.
-  if (!diaPedido && !analises[0].janela && dias[1]) {
+  if (!diaPedido && !analises.some((a) => a.janela || a.semPrevisao) && dias[1]) {
     data = dias[1].data;
     analises = analisarTodos(data);
   }
@@ -42,7 +43,7 @@ export function telaHoje(tela, dados, diaPedido) {
 
   tela.innerHTML = `
     ${seletorDeDias(dias, data, '/')}
-    ${carrossel(montarDestaques(analises, favoritos), data)}
+    ${carrossel(montarDestaques(analises, favoritos), data, analises.some((a) => a.semPrevisao))}
     ${grupo('Florianópolis', 'floripa')}
     ${grupo('Região metropolitana', 'metropolitana')}
     ${estadoDosDados(dados)}`;
@@ -51,7 +52,11 @@ export function telaHoje(tela, dados, diaPedido) {
   centralizarDia(tela);
 }
 
-function carrossel(destaques, data) {
+function carrossel(destaques, data, semPrevisao) {
+  if (destaques.length === 0 && semPrevisao) {
+    return `<section class="destaque vazio"><h1>${nomeDoDia(data)}: sem previsão</h1>
+      <p>A Open-Meteo não trouxe os dados deste dia. Veja outro dia ou atualize mais tarde.</p></section>`;
+  }
   if (destaques.length === 0) {
     return `<section class="destaque vazio"><h1>${nomeDoDia(data)}: sem horário para surfar</h1>
       <p>Não há mais horas com luz dentro dos seus horários. Veja outro dia ou <a href="#/perfil">mude seus horários</a>.</p></section>`;
@@ -65,14 +70,14 @@ function carrossel(destaques, data) {
   </section>`;
 }
 
-function destaque({ analise: { pico, janela, melhor }, melhorDoDia, favorito }, data) {
+function destaque({ analise: { pico, janela, melhor, semPrevisao }, melhorDoDia, favorito }, data) {
   const titulo = melhorDoDia ? 'h1' : 'h2';
   const vale = !melhorDoDia || janela.nota >= NOTA_QUE_VALE;
   const nomes = [favorito ? 'favorito' : '', melhorDoDia && vale ? 'melhor do dia' : ''].filter(Boolean).join(' e ');
   const papel = nomes && `${favorito ? `${ESTRELA} ` : ''}${nomes[0].toUpperCase()}${nomes.slice(1)}`;
   const texto = janela
     ? `${vale ? '' : `O menos ruim é ${pico.nome}. `}${frase(melhor.avaliacao.motivos)}`
-    : 'Sem horário com luz e previsão neste dia.';
+    : semJanela(semPrevisao);
   return `
     <a class="destaque" href="#/pico/${pico.id}?dia=${data}">
       <div>
@@ -101,10 +106,10 @@ function ligarCarrossel(tela) {
   }, { passive: true });
 }
 
-function linha({ pico, janela, melhor, km }, data, favorito) {
+function linha({ pico, janela, melhor, km, semPrevisao }, data, favorito) {
   const detalhe = janela
     ? `${metros(melhor.avaliacao.altura)}, ${inteiro(melhor.avaliacao.periodo, ' s')}, vento ${melhor.avaliacao.vento} de ${inteiro(melhor.vento, ' km/h')}`
-    : 'Sem horário com luz e previsão';
+    : semJanela(semPrevisao);
   return `<li><a href="#/pico/${pico.id}?dia=${data}">
     ${carta(pico, melhor, 52)}
     <span class="ranking-nome"><strong>${pico.nome}${favorito ? ` ${ESTRELA}<span class="so-leitor">, favorito</span>` : ''}</strong>

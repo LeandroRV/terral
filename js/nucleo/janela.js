@@ -9,17 +9,24 @@ const minutos = (iso) => Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 1
 export const temLuz = (hora, nascer, por) =>
   hora * 60 >= minutos(nascer) - 30 && (hora + 1) * 60 <= minutos(por) + 30;
 
+/** Horas com luz, dentro do horário livre e que ainda não passaram. */
+const horasUteis = (horas, { nascer, por, inicio = 0, fim = 24, agora = null }) => horas.filter(
+  ({ hora }) => hora >= inicio && hora < fim && temLuz(hora, nascer, por) && (agora === null || hora >= agora));
+
+/** Há horas para surfar, mas nenhuma tem previsão. É diferente de não haver mais horas. */
+export function faltaPrevisao(horas, limites) {
+  const uteis = horasUteis(horas, limites);
+  return uteis.length > 0 && uteis.every(({ nota }) => nota === null);
+}
+
 /**
  * @param horas   [{hora: 0-23, nota: number|null}] de um único dia
  * @param limites {nascer, por, inicio, fim, agora}; `fim` é exclusivo e `agora` só existe hoje
  * @returns null | {inicio, fim, nota, melhorHora}; `fim` é exclusivo
  */
-export function melhorJanela(horas, { nascer, por, inicio = 0, fim = 24, agora = null }) {
+export function melhorJanela(horas, limites) {
   const uteis = new Map(
-    horas
-      .filter(({ hora, nota }) => nota !== null && hora >= inicio && hora < fim && temLuz(hora, nascer, por))
-      .filter(({ hora }) => agora === null || hora >= agora)
-      .map(({ hora, nota }) => [hora, nota]),
+    horasUteis(horas, limites).filter(({ nota }) => nota !== null).map(({ hora, nota }) => [hora, nota]),
   );
   if (uteis.size === 0) return null;
 

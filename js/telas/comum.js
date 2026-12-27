@@ -1,5 +1,5 @@
-import { avaliar } from '../nucleo/nota.js';
-import { melhorJanela } from '../nucleo/janela.js';
+import { avaliar, tipoDeVento } from '../nucleo/nota.js';
+import { faltaPrevisao, melhorJanela } from '../nucleo/janela.js';
 import { horarios } from '../perfil.js';
 import { agoraEmFloripa } from '../dados/api.js';
 
@@ -25,14 +25,17 @@ export function analisar(pico, dia, perfil) {
   const agora = agoraEmFloripa();
   const horas = dia.horas.map((h) => {
     const avaliacao = avaliar(h, pico, perfil);
-    return { ...h, avaliacao, nota: avaliacao?.valor ?? null };
+    // O tipo do vento independe das ondas: vale mesmo quando falta a nota.
+    const tipoVento = h.ventoDirecao === null ? null : tipoDeVento(h.ventoDirecao, pico.terral);
+    return { ...h, avaliacao, tipoVento, nota: avaliacao?.valor ?? null };
   });
-  const janela = melhorJanela(horas, {
+  const limites = {
     nascer: dia.nascer, por: dia.por, ...horarios(perfil, dia.data),
     agora: dia.data === agora.data ? agora.hora : null,
-  });
+  };
+  const janela = melhorJanela(horas, limites);
   const melhor = janela ? horas.find((h) => h.hora === janela.melhorHora) : null;
-  return { pico, horas, janela, melhor };
+  return { pico, horas, janela, melhor, semPrevisao: faltaPrevisao(horas, limites) };
 }
 
 export const seletorDeDias = (dias, escolhido, base) => `

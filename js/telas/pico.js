@@ -17,7 +17,7 @@ export function telaPico(tela, dados, id, diaPedido) {
     return;
   }
   const dia = dias.find((d) => d.data === diaPedido) ?? dias[0];
-  const { horas, janela } = analisar(pico, dia, lerPerfil());
+  const { horas, janela, semPrevisao } = analisar(pico, dia, lerPerfil());
   const agora = agoraEmFloripa();
   const horaInicial = janela?.melhorHora ?? (dia.data === agora.data ? agora.hora : 9);
 
@@ -28,7 +28,7 @@ export function telaPico(tela, dados, id, diaPedido) {
     <p class="recado" role="status"></p>
     <p class="sub">${pico.cidade}. ${janela
       ? `Melhor janela: <strong>${janela.inicio}h às ${janela.fim}h</strong>, nota ${decimal(janela.nota)}.`
-      : 'Sem horário com luz dentro dos seus horários neste dia.'}</p>
+      : semPrevisao ? 'Sem previsão para este dia.' : 'Sem horário com luz dentro dos seus horários neste dia.'}</p>
 
     <section class="leitura" id="leitura" aria-live="polite"></section>
     <label class="controle">Hora do dia
@@ -37,7 +37,7 @@ export function telaPico(tela, dados, id, diaPedido) {
     <div class="graficos" id="graficos">
       ${grafico('Nota', 10, horas.map((h) => h.nota), 'barras', { janela, casas: 0 })}
       ${grafico('Onda na praia, em metros', null, horas.map((h) => h.avaliacao?.altura ?? null), 'linha')}
-      ${grafico('Vento, em km/h', null, horas.map((h) => h.vento), 'barras', { classes: horas.map((h) => h.avaliacao?.vento ?? ''), casas: 0 })}
+      ${grafico('Vento, em km/h', null, horas.map((h) => h.vento), 'barras', { classes: horas.map((h) => h.tipoVento ?? 'sem-direcao'), casas: 0 })}
       <ul class="legenda"><li class="terral">Terral</li><li class="lateral">Lateral</li><li class="maral">Maral</li></ul>
       ${grafico('Maré aproximada, em metros', null, horas.map((h) => h.mare), 'linha')}
     </div>
@@ -122,7 +122,7 @@ const tabela = (horas) => `<div class="rolagem"><table>
   <thead><tr><th>Hora</th><th>Nota</th><th>Onda</th><th>Período</th><th>Vento</th><th>Maré</th></tr></thead>
   <tbody>${horas.map((h) => `<tr><th>${h.hora}h</th><td>${decimal(h.nota)}</td><td>${metros(h.avaliacao?.altura ?? null)}</td>
     <td>${inteiro(h.avaliacao?.periodo ?? null, ' s')}</td>
-    <td>${inteiro(h.vento, ' km/h')} ${h.ventoDirecao === null ? '' : rumo(h.ventoDirecao)} ${h.avaliacao?.vento ?? ''}</td><td>${metros(h.mare)}</td></tr>`).join('')}</tbody></table></div>`;
+    <td>${inteiro(h.vento, ' km/h')} ${h.ventoDirecao === null ? '' : rumo(h.ventoDirecao)} ${h.tipoVento ?? ''}</td><td>${metros(h.mare)}</td></tr>`).join('')}</tbody></table></div>`;
 
 const ficha = (pico) => `<section class="ficha"><h2>Ficha do pico</h2>
   ${pico.confirmado ? '' : '<p class="a-confirmar">Ficha a confirmar</p>'}

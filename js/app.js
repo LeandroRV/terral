@@ -5,7 +5,9 @@ import { telaPerfil } from './telas/perfil.js';
 
 const tela = document.querySelector('#tela');
 let ultimaRota = null;
+let rotaDesenhada = null;
 let desenhado = null;
+let ultimoPedido = 0;
 
 // O que faz a tela mudar sozinha: dados novos ou a virada da hora.
 const versao = ({ em, antiga }) => [em, antiga, ...Object.values(agoraEmFloripa())].join();
@@ -13,11 +15,12 @@ const versao = ({ em, antiga }) => [em, antiga, ...Object.values(agoraEmFloripa(
 async function abrir({ forcar = false } = {}) {
   const [caminho, busca] = (location.hash.slice(1) || '/').split('?');
   const parametros = new URLSearchParams(busca);
-  const mudouDeTela = ultimaRota !== null && ultimaRota !== caminho;
   ultimaRota = caminho;
+  const pedido = ++ultimoPedido;
 
   for (const link of document.querySelectorAll('.topo nav a')) {
-    link.toggleAttribute('aria-current', link.getAttribute('href') === `#${caminho}`);
+    if (link.getAttribute('href') === `#${caminho}`) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   }
 
   if (caminho === '/perfil') {
@@ -25,11 +28,16 @@ async function abrir({ forcar = false } = {}) {
   } else {
     try {
       const dados = await previsao({ forcar });
-      if (ultimaRota !== caminho) return; // a pessoa já foi para outra tela
+      if (pedido !== ultimoPedido) {
+        // A pessoa já trocou de dia ou de tela: atualiza onde ela está, sem voltar.
+        if (forcar && ultimaRota !== '/perfil') abrir();
+        return;
+      }
       desenhado = versao(dados);
       if (caminho.startsWith('/pico/')) telaPico(tela, dados, caminho.slice(6), parametros.get('dia'));
       else telaHoje(tela, dados, parametros.get('dia'));
     } catch (erro) {
+      if (pedido !== ultimoPedido) return;
       console.error(erro);
       tela.innerHTML = `<section class="aviso"><h1>Sem previsão agora</h1>
         <p>Não foi possível buscar os dados. Verifique a internet e tente de novo.</p>
@@ -37,6 +45,8 @@ async function abrir({ forcar = false } = {}) {
       tela.querySelector('#repetir').addEventListener('click', () => abrir());
     }
   }
+  const mudouDeTela = rotaDesenhada !== null && rotaDesenhada !== caminho;
+  rotaDesenhada = caminho;
   if (mudouDeTela) {
     scrollTo(0, 0);
     tela.focus({ preventScroll: true });
