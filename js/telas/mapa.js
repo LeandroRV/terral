@@ -19,6 +19,7 @@ export const mapa = (pico) => `<section class="mapa"><h2>Como chegar</h2>
       : '<p>Sem internet, o mapa não carrega.</p>'}
   </div>
   <p>O marcador mostra a praia. A navegação leva ao ponto de acesso.</p>
+  ${pico.endereco ? `<p>Acesso: ${pico.endereco}</p>` : ''}
   ${pico.comoChegar ? `<p class="como-chegar">${pico.comoChegar}</p>` : ''}
   <p class="navegar"><a href="${noGoogleMaps(pico.acesso)}" target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>
     <a href="${noWaze(pico.acesso)}" target="_blank" rel="noopener noreferrer">Abrir no Waze</a></p></section>`;
