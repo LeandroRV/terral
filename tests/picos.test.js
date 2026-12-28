@@ -16,6 +16,9 @@ test('toda ficha está completa', () => {
     assert.ok(p.exposicao > 0 && p.exposicao <= 1, p.id);
     assert.ok([null, 'baixa', 'alta'].includes(p.mare), p.id);
     assert.ok(p.fonte || !p.confirmado, `${p.id}: ficha confirmada precisa de fonte`);
+    assert.ok(Array.isArray(p.acesso) && naRegiao(p.acesso), `acesso de ${p.id}`);
+    assert.ok(p.nivel === null || ['iniciante', 'iniciante a intermediário', 'intermediário', 'intermediário a avançado', 'avançado'].includes(p.nivel), p.id);
+    assert.ok(p.frequencia === null || ['pouco frequente', 'regular', 'quebra com frequência'].includes(p.frequencia), p.id);
   }
 });
 

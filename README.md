@@ -5,7 +5,8 @@ App pessoal que responde: **onde e a que horas eu surfo hoje na Grande Florianó
 Abra em <https://leandrorv.github.io/terral/> e, no celular, use "Adicionar à tela de início".
 
 ## O que faz
-- Ordena 18 picos por dia, com a melhor janela de cada um
+- Ordena 24 picos por dia, com a melhor janela de cada um
+- Mostra cada pico no mapa e abre a navegação até o acesso no Google Maps ou no Waze
 - Mostra onda, vento e maré hora a hora, em até 10 dias
 - Guarda seus picos favoritos e mostra todos no carrossel de destaques
 - Ajusta a nota ao seu nível e tamanho de onda, respeita seus horários e considera a distância do seu bairro na ordem do ranking

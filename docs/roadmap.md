@@ -6,5 +6,6 @@
 4. **Extras:** mapa, alertas, câmeras e aviso da safra da tainha, quando há restrição ao surf em algumas praias.
 
 ## Em aberto
-- Confirmar as fichas estimadas e as que têm fontes em conflito (Santinho, Mole, Matadeiro).
+- Confirmar as fichas (ver `docs/fontes.md`, onde as fontes discordam).
+- Conferir no mapa as coordenadas e a `exposicao` dos picos novos, principalmente Sovaco da Cobra, Lambe-Lambe e Caldeira.
 - Sincronizar o diário entre aparelhos exige um serviço de dados. Decidir na etapa 2.

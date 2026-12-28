@@ -14,6 +14,7 @@ App web instalável (PWA), pessoal, de previsão de surf para a Grande Florianó
 - O modelo de ondas tem ~8 km. Na coordenada da praia ele repete valores entre vizinhas e pode cair em água abrigada: na Guarda do Embaú deu 0,68 m, contra 1,38 m em mar aberto. Por isso cada pico tem `mar` (ondas) e `praia` (vento).
 - O que diferencia praias vizinhas é a ficha: `swell`, `terral`, `exposicao`, `mare`.
 - `exposicao` e as fichas com `confirmado: false` são estimativas. Só o dono confirma.
+- O que cada fonte diz sobre os picos está em `docs/fontes.md`. Material de terceiros vai para `docs/privado/`, que o Git ignora.
 - `wave_peak_period` vem vazio. O GFS 0.16 não cobre a região e o GFS 0.25 devolve zero em algumas praias.
 - A maré é aproximada e relativa ao nível médio do mar.
 

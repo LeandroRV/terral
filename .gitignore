@@ -3,3 +3,6 @@ Thumbs.db
 node_modules/
 .claude/settings.local.json
 .claude/worktrees/
+
+# documentos de terceiros: ficam só no computador, o repositório é público
+docs/privado/

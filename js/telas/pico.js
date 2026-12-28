@@ -1,8 +1,9 @@
-import { picoPorId } from '../dados/picos.js';
+import { nomeDaFonte, picoPorId } from '../dados/picos.js';
 import { agoraEmFloripa } from '../dados/api.js';
 import { alternarFavorito, ehFavorito } from '../favoritos.js';
 import { rotulo, rumo } from '../nucleo/nota.js';
 import { lerPerfil } from '../perfil.js';
+import { ligarMapa, mapa } from './mapa.js';
 import { analisar, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
 
 const L = 336; // largura do desenho
@@ -43,6 +44,7 @@ export function telaPico(tela, dados, id, diaPedido) {
     </div>
 
     <details><summary>Ver em tabela</summary>${tabela(horas)}</details>
+    ${mapa(pico)}
     ${ficha(pico)}
     ${estadoDosDados(dados)}`;
 
@@ -72,6 +74,7 @@ export function telaPico(tela, dados, id, diaPedido) {
   ligarAtualizar(tela);
   centralizarDia(tela);
   ligarFavorito(tela, pico);
+  ligarMapa(tela);
 }
 
 function leitura(pico, h) {
@@ -124,14 +127,18 @@ const tabela = (horas) => `<div class="rolagem"><table>
     <td>${inteiro(h.avaliacao?.periodo ?? null, ' s')}</td>
     <td>${inteiro(h.vento, ' km/h')} ${h.ventoDirecao === null ? '' : rumo(h.ventoDirecao)} ${h.tipoVento ?? ''}</td><td>${metros(h.mare)}</td></tr>`).join('')}</tbody></table></div>`;
 
+const maiuscula = (t) => t[0].toUpperCase() + t.slice(1);
+
 const ficha = (pico) => `<section class="ficha"><h2>Ficha do pico</h2>
   ${pico.confirmado ? '' : '<p class="a-confirmar">Ficha a confirmar</p>'}
-  <dl><dt>Ondulação ideal</dt><dd>${rumo(pico.swell)}</dd>
-    <dt>Vento terral</dt><dd>${rumo(pico.terral)}</dd>
+  <dl><dt>Ondulação ideal</dt><dd>${pico.ondas ?? rumo(pico.swell)}</dd>
+    <dt>Vento ideal</dt><dd>${pico.ventos ?? rumo(pico.terral)}</dd>
     <dt>Maré</dt><dd>${pico.mare ? `Melhor na ${pico.mare}` : 'Sem preferência conhecida'}</dd>
+    ${pico.nivel ? `<dt>Nível</dt><dd>${maiuscula(pico.nivel)}</dd>` : ''}
+    ${pico.frequencia ? `<dt>Ondas</dt><dd>${maiuscula(pico.frequencia)}</dd>` : ''}
     ${pico.perigos ? `<dt>Cuidado</dt><dd>${pico.perigos}</dd>` : ''}</dl>
   ${pico.nota ? `<p>${pico.nota}</p>` : ''}
-  ${pico.fonte ? `<p><a href="${pico.fonte}" rel="noreferrer">Fonte: surf-forecast.com</a></p>` : ''}</section>`;
+  ${pico.fonte ? `<p><a href="${pico.fonte}" rel="noreferrer">Fonte: ${nomeDaFonte(pico.fonte)}</a></p>` : ''}</section>`;
 
 function ligarFavorito(tela, pico) {
   const botao = tela.querySelector('.favorito');
