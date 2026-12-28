@@ -48,7 +48,7 @@ export const PICOS = [
   { id: 'barra', nome: 'Barra da Lagoa', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.573, -48.425], mar: MAR.leste,
     swell: 112, ondas: 'L e SE', terral: 225, ventos: 'S, SO e O', exposicao: 0.7, mare: null, confirmado: true,
     nivel: 'iniciante', frequencia: 'regular', perigos: 'Costuma ter bastante gente na água', fonte: AINA,
-    nota: 'Onda fácil, boa para começar. Antes a ficha usava ondulação de ENE, do surf-forecast.com.' },
+    nota: 'Onda fácil, boa para começar.' },
   { id: 'galheta', nome: 'Galheta', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.592, -48.427], mar: MAR.leste,
     swell: 67, ondas: 'L e NE', terral: 292, ventos: 'O e NO', exposicao: 1, mare: null, confirmado: false,
     nivel: 'avançado', frequencia: 'regular', perigos: null, fonte: AINA,
@@ -93,7 +93,7 @@ export const PICOS = [
     swell: 135, terral: 292, exposicao: 1, mare: 'baixa', confirmado: true,
     nivel: 'intermediário a avançado', frequencia: null,
     perigos: 'Bastante gente na água pode deixar o surf perigoso', fonte: SF + 'Guardado-Embau',
-    nota: 'Para chegar à praia é preciso atravessar o Rio da Madre.' },
+    nota: 'Para chegar à praia é preciso atravessar o Rio da Madre. O nível vem do WaveMaster AI.' },
   { id: 'pinheira', nome: 'Pinheira', cidade: 'Palhoça', regiao: 'metropolitana', praia: [-27.885, -48.585], mar: MAR.guarda,
     swell: 112, ondas: 'L e SE', terral: 280, exposicao: 0.7, mare: null, confirmado: false,
     nivel: 'iniciante a intermediário', frequencia: null, perigos: null, fonte: WM + 'palhoca/praia-da-pinheira',
@@ -101,7 +101,7 @@ export const PICOS = [
   { id: 'palmas', nome: 'Palmas', cidade: 'Governador Celso Ramos', regiao: 'metropolitana', praia: [-27.32, -48.54], mar: MAR.palmas,
     swell: 90, terral: 225, exposicao: 0.8, mare: 'alta', confirmado: true,
     nivel: 'iniciante a intermediário', frequencia: null, perigos: 'Correntes perigosas', fonte: SF + 'Palmas',
-    nota: 'Só funciona com as condições certas.' },
+    nota: 'Só funciona com as condições certas. O nível vem do WaveMaster AI.' },
 ];
 
 export const picoPorId = (id) => PICOS.find((p) => p.id === id) ?? null;

@@ -64,3 +64,14 @@ Outros pontos do guia:
 Ferrugem Norte: canto esquerdo da Ferrugem, fundo de areia junto ao costão, direitas; vento ideal de oeste; correnteza forte junto às pedras com mar grande.
 
 A maré do WaveMaster não entrou nas notas: não foi confirmada. Em Palmas ela contraria o surf-forecast.com, que indica maré alta.
+
+## O que mudou nas fichas confirmadas
+
+| Pico | Ondulação | Vento |
+|---|---|---|
+| Barra da Lagoa | ENE → ESE (meio de L e SE) | OSO → SO |
+| Joaquina | SE (igual) | NO → N |
+| Campeche | S → SSE | NO → ONO |
+| Lagoinha do Leste | SE → L | NO → OSO |
+
+Os valores anteriores vinham do surf-forecast.com.

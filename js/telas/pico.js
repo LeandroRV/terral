@@ -129,7 +129,7 @@ const maiuscula = (t) => t[0].toUpperCase() + t.slice(1);
 const ficha = (pico) => `<section class="ficha"><h2>Ficha do pico</h2>
   ${pico.confirmado ? '' : '<p class="a-confirmar">Ficha a confirmar</p>'}
   <dl><dt>Ondulação ideal</dt><dd>${pico.ondas ?? rumo(pico.swell)}</dd>
-    <dt>Vento terral</dt><dd>${pico.ventos ?? rumo(pico.terral)}</dd>
+    <dt>Vento ideal</dt><dd>${pico.ventos ?? rumo(pico.terral)}</dd>
     <dt>Maré</dt><dd>${pico.mare ? `Melhor na ${pico.mare}` : 'Sem preferência conhecida'}</dd>
     ${pico.nivel ? `<dt>Nível</dt><dd>${maiuscula(pico.nivel)}</dd>` : ''}
     ${pico.frequencia ? `<dt>Ondas</dt><dd>${maiuscula(pico.frequencia)}</dd>` : ''}
