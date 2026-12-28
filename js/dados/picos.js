@@ -2,13 +2,18 @@
 //   praia:     coordenada usada para o vento
 //   mar:       ponto em mar aberto usado para as ondas. Não use a coordenada da praia:
 //              o modelo tem ~8 km e pode cair em água abrigada (ver CLAUDE.md)
-//   swell:     direção ideal da ondulação
-//   terral:    direção ideal do vento, de terra para o mar
+//   swell:     direção ideal da ondulação. Se a fonte lista várias, é o meio delas
+//   terral:    direção ideal do vento. Se a fonte lista várias, é o meio delas
+//   ondas, ventos: as direções como a fonte lista, só para mostrar na ficha
 //   exposicao: quanto do mar aberto chega à praia (0 a 1). Estimativa a calibrar
 //   mare:      'baixa', 'alta' ou null quando não há preferência conhecida
-//   confirmado: false = ficha estimada ou com fontes em conflito
+//   nivel, frequencia: como a fonte classifica, ou null
+//   confirmado: false = ficha ainda não confirmada ou com fontes em conflito
+// O que cada fonte diz está em docs/fontes.md.
 
 const SF = 'https://www.surf-forecast.com/breaks/';
+const AINA = 'https://irp.cdn-website.com/8aca1289/files/uploaded/Guia-Aina-Surf-v2.pdf';
+const WM = 'https://www.wavemasterai.com.br/previsao-ondas/brasil/santa-catarina/';
 
 const MAR = {
   norte: [-27.38, -48.33],
@@ -25,54 +30,83 @@ const ESTIMADA = 'Ficha estimada pela orientação da praia.';
 
 export const PICOS = [
   { id: 'brava', nome: 'Brava', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.398, -48.414], mar: MAR.norte,
-    swell: 80, terral: 235, exposicao: 0.85, mare: null, confirmado: false, nota: ESTIMADA, perigos: null, fonte: null },
+    swell: 112, ondas: 'L e SE', terral: 292, ventos: 'O e NO', exposicao: 0.85, mare: null, confirmado: false,
+    nivel: 'intermediário', frequencia: 'quebra com frequência', perigos: 'Fundo irregular', fonte: AINA,
+    nota: 'Funciona em várias condições. Fácil acesso e cheia no verão.' },
   { id: 'ingleses', nome: 'Ingleses', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.435, -48.392], mar: MAR.norte,
-    swell: 75, terral: 225, exposicao: 0.75, mare: null, confirmado: false, nota: ESTIMADA, perigos: null, fonte: null },
+    swell: 67, ondas: 'L e NE', terral: 202, ventos: 'S e SO', exposicao: 0.6, mare: null, confirmado: false,
+    nivel: 'intermediário', frequencia: 'pouco frequente', perigos: null, fonte: AINA,
+    nota: 'Flat na maior parte do tempo. Com ondulação grande, funciona quando as vizinhas estão ruins.' },
   { id: 'santinho', nome: 'Santinho', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.462, -48.376], mar: MAR.nordeste,
-    swell: 135, terral: 292, exposicao: 1, mare: null, confirmado: false,
-    nota: 'A fonte se contradiz no vento: o resumo diz oés-noroeste e o texto diz nordeste.',
-    perigos: 'Correntes, pedras e ouriços', fonte: SF + 'Santinho' },
+    swell: 135, ondas: 'L, SE e S', terral: 315, ventos: 'N, NO e O', exposicao: 1, mare: null, confirmado: false,
+    nivel: 'intermediário', frequencia: 'regular', perigos: 'Correntes, pedras e ouriços', fonte: AINA,
+    nota: 'Com mais de 2 m de leste, quebra a laje no canto esquerdo.' },
   { id: 'mocambique', nome: 'Moçambique', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.5, -48.41], mar: MAR.nordeste,
-    swell: 135, terral: 315, exposicao: 1, mare: null, confirmado: true, nota: null,
-    perigos: 'Correntes fortes', fonte: SF + 'Mocambique' },
+    swell: 135, ondas: 'L, SE e S', terral: 315, ventos: 'N, NO e O', exposicao: 1, mare: null, confirmado: true,
+    nivel: 'intermediário', frequencia: 'quebra com frequência', perigos: 'Correntes fortes e arrebentação pesada', fonte: AINA,
+    nota: 'Várias valas ao longo da praia. O acesso ao canto esquerdo é só de 4x4.' },
   { id: 'barra', nome: 'Barra da Lagoa', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.573, -48.425], mar: MAR.leste,
-    swell: 67, terral: 247, exposicao: 0.7, mare: null, confirmado: true, nota: null,
-    perigos: 'Costuma ter bastante gente na água', fonte: SF + 'Barra-da-Lagoa' },
+    swell: 112, ondas: 'L e SE', terral: 225, ventos: 'S, SO e O', exposicao: 0.7, mare: null, confirmado: true,
+    nivel: 'iniciante', frequencia: 'regular', perigos: 'Costuma ter bastante gente na água', fonte: AINA,
+    nota: 'Onda fácil, boa para começar. Antes a ficha usava ondulação de ENE, do surf-forecast.com.' },
   { id: 'galheta', nome: 'Galheta', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.592, -48.427], mar: MAR.leste,
-    swell: 112, terral: 292, exposicao: 1, mare: null, confirmado: false, nota: ESTIMADA, perigos: null, fonte: null },
+    swell: 67, ondas: 'L e NE', terral: 292, ventos: 'O e NO', exposicao: 1, mare: null, confirmado: false,
+    nivel: 'avançado', frequencia: 'regular', perigos: null, fonte: AINA,
+    nota: 'Acesso por trilha a partir da Praia Mole. Área de naturismo.' },
   { id: 'mole', nome: 'Mole', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.602, -48.433], mar: MAR.leste,
-    swell: 112, terral: 292, exposicao: 1, mare: null, confirmado: false,
-    nota: 'A fonte se contradiz no vento: o resumo diz oés-noroeste e o texto diz sul.',
-    perigos: 'Correntes perigosas', fonte: SF + 'Praia-Mole' },
+    swell: 135, ondas: 'L, SE e S', terral: 315, ventos: 'N, NO e O', exposicao: 1, mare: null, confirmado: false,
+    nivel: 'intermediário', frequencia: 'quebra com frequência', perigos: 'Correntes perigosas', fonte: AINA,
+    nota: 'Com leste funciona o canto esquerdo; com sul grande, o direito (Gravatá). Aberta na safra da tainha.' },
   { id: 'joaquina', nome: 'Joaquina', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.629, -48.449], mar: MAR.joaquina,
-    swell: 135, terral: 315, exposicao: 1, mare: null, confirmado: true, nota: null,
-    perigos: 'Correntes perigosas e bastante gente na água', fonte: SF + 'Joaquina' },
+    swell: 135, ondas: 'L, SE e S', terral: 0, ventos: 'NE, N e NO', exposicao: 1, mare: null, confirmado: true,
+    nivel: 'avançado', frequencia: 'quebra com frequência', perigos: 'Correntes perigosas e bastante gente na água', fonte: AINA,
+    nota: 'Aberta na safra da tainha, quando lota. O surf-forecast.com indica vento de NO como o ideal.' },
   { id: 'campeche', nome: 'Campeche', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.69, -48.48], mar: MAR.campeche,
-    swell: 180, terral: 315, exposicao: 1, mare: null, confirmado: true, nota: null,
-    perigos: 'Correntes fortes', fonte: SF + 'Campeche' },
+    swell: 157, ondas: 'SE e S', terral: 292, ventos: 'O e NO', exposicao: 1, mare: null, confirmado: true,
+    nivel: 'intermediário', frequencia: 'regular', perigos: 'Correntes fortes', fonte: AINA,
+    nota: 'Direita longa. De maio a julho o surf é restrito pela pesca da tainha.' },
   { id: 'morro-das-pedras', nome: 'Morro das Pedras', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.715, -48.503], mar: MAR.campeche,
-    swell: 135, terral: 300, exposicao: 1, mare: null, confirmado: false, nota: ESTIMADA, perigos: null, fonte: null },
+    swell: 157, ondas: 'S e SE', terral: 270, ventos: 'SO, O e NO', exposicao: 1, mare: null, confirmado: false,
+    nivel: 'intermediário', frequencia: 'regular', perigos: 'Correntes fortes, pedras e backwash', fonte: AINA,
+    nota: 'Nos dias grandes de sul, direitas atrás das pedras.' },
   { id: 'armacao', nome: 'Armação', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.75, -48.502], mar: MAR.sul,
-    swell: 100, terral: 270, exposicao: 0.7, mare: null, confirmado: false, nota: ESTIMADA, perigos: null, fonte: null },
+    swell: 157, ondas: 'S e SE', terral: 270, ventos: 'SO, O e NO', exposicao: 0.6, mare: null, confirmado: false,
+    nivel: 'intermediário', frequencia: 'pouco frequente', perigos: null, fonte: AINA,
+    nota: 'Praia de tombo, melhor na virada da maré. Flat na maior parte dos dias.' },
   { id: 'matadeiro', nome: 'Matadeiro', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.755, -48.499], mar: MAR.sul,
-    swell: 135, terral: 225, exposicao: 0.85, mare: null, confirmado: false,
-    nota: 'A fonte se contradiz no swell: o texto diz sudeste e o resumo diz nordeste.',
-    perigos: 'Correntes perigosas', fonte: SF + 'Matadeiro' },
+    swell: 67, ondas: 'L e NE', terral: 202, ventos: 'S e SO', exposicao: 0.85, mare: null, confirmado: false,
+    nivel: 'iniciante', frequencia: 'regular', perigos: 'Correntes perigosas', fonte: AINA,
+    nota: 'Acesso por trilha a partir da Armação. As fontes discordam da ondulação ideal.' },
   { id: 'lagoinha-do-leste', nome: 'Lagoinha do Leste', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.775, -48.487], mar: MAR.sul,
-    swell: 135, terral: 315, exposicao: 1, mare: null, confirmado: true, nota: 'Acesso só por trilha ou barco.',
-    perigos: 'Correntes fortes', fonte: SF + 'Lagoinhado-Leste' },
+    swell: 90, ondas: 'SE, L e NE', terral: 247, ventos: 'O e SO', exposicao: 1, mare: null, confirmado: true,
+    nivel: 'intermediário', frequencia: 'regular', perigos: 'Correntes fortes e fundo raso no canto direito', fonte: AINA,
+    nota: 'Acesso só por trilha ou barco. O surf-forecast.com indica ondulação de SE e vento de NO.' },
   { id: 'acores', nome: 'Açores', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.784, -48.524], mar: MAR.sul,
-    swell: 165, terral: 345, exposicao: 1, mare: null, confirmado: false, nota: ESTIMADA, perigos: null, fonte: null },
+    swell: 180, ondas: 'S', terral: 22, ventos: 'N e NE', exposicao: 0.6, mare: null, confirmado: false,
+    nivel: 'intermediário', frequencia: 'pouco frequente', perigos: null, fonte: AINA,
+    nota: 'Alternativa para quando o nordeste estraga as praias vizinhas.' },
   { id: 'solidao', nome: 'Solidão', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.794, -48.533], mar: MAR.sul,
-    swell: 160, terral: 340, exposicao: 0.9, mare: null, confirmado: false, nota: ESTIMADA, perigos: null, fonte: null },
+    swell: 157, ondas: 'S e SE', terral: 0, ventos: 'NO, N e NE', exposicao: 0.6, mare: null, confirmado: false,
+    nivel: 'intermediário', frequencia: 'pouco frequente', perigos: null, fonte: AINA,
+    nota: 'Precisa de ondulação pesada de sul.' },
   { id: 'guarda-do-embau', nome: 'Guarda do Embaú', cidade: 'Palhoça', regiao: 'metropolitana', praia: [-27.905, -48.59], mar: MAR.guarda,
-    swell: 135, terral: 292, exposicao: 1, mare: 'baixa', confirmado: true, nota: 'Para chegar à praia é preciso atravessar o Rio da Madre.',
-    perigos: 'Bastante gente na água pode deixar o surf perigoso', fonte: SF + 'Guardado-Embau' },
+    swell: 135, terral: 292, exposicao: 1, mare: 'baixa', confirmado: true,
+    nivel: 'intermediário a avançado', frequencia: null,
+    perigos: 'Bastante gente na água pode deixar o surf perigoso', fonte: SF + 'Guardado-Embau',
+    nota: 'Para chegar à praia é preciso atravessar o Rio da Madre.' },
   { id: 'pinheira', nome: 'Pinheira', cidade: 'Palhoça', regiao: 'metropolitana', praia: [-27.885, -48.585], mar: MAR.guarda,
-    swell: 110, terral: 280, exposicao: 0.7, mare: null, confirmado: false, nota: ESTIMADA, perigos: null, fonte: null },
+    swell: 112, ondas: 'L e SE', terral: 280, exposicao: 0.7, mare: null, confirmado: false,
+    nivel: 'iniciante a intermediário', frequencia: null, perigos: null, fonte: WM + 'palhoca/praia-da-pinheira',
+    nota: ESTIMADA + ' A ondulação vem do WaveMaster AI; o vento ainda é estimado.' },
   { id: 'palmas', nome: 'Palmas', cidade: 'Governador Celso Ramos', regiao: 'metropolitana', praia: [-27.32, -48.54], mar: MAR.palmas,
-    swell: 90, terral: 225, exposicao: 0.8, mare: 'alta', confirmado: true, nota: 'Só funciona com as condições certas.',
-    perigos: 'Correntes perigosas', fonte: SF + 'Palmas' },
+    swell: 90, terral: 225, exposicao: 0.8, mare: 'alta', confirmado: true,
+    nivel: 'iniciante a intermediário', frequencia: null, perigos: 'Correntes perigosas', fonte: SF + 'Palmas',
+    nota: 'Só funciona com as condições certas.' },
 ];
 
 export const picoPorId = (id) => PICOS.find((p) => p.id === id) ?? null;
+
+export const nomeDaFonte = (url) => {
+  if (url.startsWith(SF)) return 'surf-forecast.com';
+  return url.startsWith(WM) ? 'WaveMaster AI' : 'Guia Aina Surf';
+};

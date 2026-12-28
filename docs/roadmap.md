@@ -6,5 +6,6 @@
 4. **Extras:** mapa, alertas, câmeras e aviso da safra da tainha, quando há restrição ao surf em algumas praias.
 
 ## Em aberto
-- Confirmar as fichas estimadas e as que têm fontes em conflito (Santinho, Mole, Matadeiro).
+- Confirmar as fichas (ver `docs/fontes.md`, onde as fontes discordam).
+- Picos das fontes que ainda não estão no app: Lambe-Lambe, Novo Campeche, Caldeira, Naufragados, Sovaco da Cobra e Ferrugem Norte (Garopaba). Cada um precisa de coordenadas e de uma `exposicao` estimada.
 - Sincronizar o diário entre aparelhos exige um serviço de dados. Decidir na etapa 2.
