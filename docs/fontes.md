@@ -76,6 +76,10 @@ A maré do WaveMaster não entrou nas notas: não foi confirmada. Em Palmas ela 
 
 Os valores anteriores vinham do surf-forecast.com.
 
+## Mapa e acessos
+
+O mapa na tela do pico e os pontos de acesso vêm do OpenStreetMap (© colaboradores, ODbL). Os acessos não foram conferidos no local.
+
 ## Posição dos picos adicionados depois
 
 Coordenadas aproximadas, tiradas do OpenStreetMap (© colaboradores, ODbL) e do mapa do guia. A `exposicao` deles é estimativa nossa. O Sovaco da Cobra é o mais incerto: o guia diz apenas "canto sul" de Jurerê.

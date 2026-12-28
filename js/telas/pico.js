@@ -3,6 +3,7 @@ import { agoraEmFloripa } from '../dados/api.js';
 import { alternarFavorito, ehFavorito } from '../favoritos.js';
 import { rotulo, rumo } from '../nucleo/nota.js';
 import { lerPerfil } from '../perfil.js';
+import { ligarMapa, mapa } from './mapa.js';
 import { analisar, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
 
 const L = 336; // largura do desenho
@@ -43,6 +44,7 @@ export function telaPico(tela, dados, id, diaPedido) {
     </div>
 
     <details><summary>Ver em tabela</summary>${tabela(horas)}</details>
+    ${mapa(pico)}
     ${ficha(pico)}
     ${estadoDosDados(dados)}`;
 
@@ -72,6 +74,7 @@ export function telaPico(tela, dados, id, diaPedido) {
   ligarAtualizar(tela);
   centralizarDia(tela);
   ligarFavorito(tela, pico);
+  ligarMapa(tela);
 }
 
 function leitura(pico, h) {
