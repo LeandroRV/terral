@@ -75,3 +75,7 @@ A maré do WaveMaster não entrou nas notas: não foi confirmada. Em Palmas ela 
 | Lagoinha do Leste | SE → L | NO → OSO |
 
 Os valores anteriores vinham do surf-forecast.com.
+
+## Posição dos picos adicionados depois
+
+Coordenadas aproximadas, tiradas do OpenStreetMap (© colaboradores, ODbL) e do mapa do guia. A `exposicao` deles é estimativa nossa. O Sovaco da Cobra é o mais incerto: o guia diz apenas "canto sul" de Jurerê.

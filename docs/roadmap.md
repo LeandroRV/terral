@@ -7,5 +7,5 @@
 
 ## Em aberto
 - Confirmar as fichas (ver `docs/fontes.md`, onde as fontes discordam).
-- Picos das fontes que ainda não estão no app: Lambe-Lambe, Novo Campeche, Caldeira, Naufragados, Sovaco da Cobra e Ferrugem Norte (Garopaba). Cada um precisa de coordenadas e de uma `exposicao` estimada.
+- Conferir no mapa as coordenadas e a `exposicao` dos picos novos, principalmente Sovaco da Cobra, Lambe-Lambe e Caldeira.
 - Sincronizar o diário entre aparelhos exige um serviço de dados. Decidir na etapa 2.
