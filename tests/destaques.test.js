@@ -8,8 +8,8 @@ const ids = (lista) => lista.map((d) => d.analise.pico.id);
 test('sem favoritos, só o melhor do dia', () => {
   assert.deepEqual(ids(montarDestaques([a('x', 7), a('y', 6)], [])), ['x']);
 });
-test('favoritos vêm depois do melhor, na ordem do ranking', () => {
-  assert.deepEqual(ids(montarDestaques([a('x', 7), a('y', 6), a('z', 5)], ['z', 'y'])), ['x', 'y', 'z']);
+test('favoritos vêm depois do melhor, na ordem em que a pessoa os deixou', () => {
+  assert.deepEqual(ids(montarDestaques([a('x', 7), a('y', 6), a('z', 5)], ['z', 'y'])), ['x', 'z', 'y']);
 });
 test('o melhor do dia não se repete quando também é favorito', () => {
   const lista = montarDestaques([a('x', 7), a('y', 6)], ['x', 'y']);

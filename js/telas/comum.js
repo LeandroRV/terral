@@ -1,7 +1,8 @@
 import { avaliar, faixaDaNota, rotulo, tipoDeVento } from '../nucleo/nota.js';
 import { faltaPrevisao, melhorJanela } from '../nucleo/janela.js';
 import { acimaDoNivel, podeDestacar } from '../nucleo/nivel.js';
-import { horarios } from '../perfil.js';
+import { PICOS } from '../dados/picos.js';
+import { distancia, horarios } from '../perfil.js';
 import { agoraEmFloripa } from '../dados/api.js';
 
 export const metros = (v) => (v === null ? '–' : `${v.toFixed(1).replace('.', ',')} m`);
@@ -30,13 +31,24 @@ export function analisar(pico, dia, perfil) {
     return { ...h, avaliacao, tipoVento, nota: avaliacao?.valor ?? null };
   });
   const limites = {
-    nascer: dia.nascer, por: dia.por, ...horarios(perfil, dia.data),
+    nascer: dia.nascer, por: dia.por, livres: horarios(perfil, dia.data),
     agora: dia.data === agora.data ? agora.hora : null,
   };
   const janela = melhorJanela(horas, limites);
   const melhor = janela ? horas.find((h) => h.hora === janela.melhorHora) : null;
   return { pico, horas, janela, melhor, acima: acimaDoNivel(pico, perfil), podeDestacar: podeDestacar(pico, perfil), semPrevisao: faltaPrevisao(horas, limites) };
 }
+
+const PESO_DA_DISTANCIA = 0.015; // pontos por km, só para ordenar
+const ordem = (a) => (a.janela ? a.janela.nota - PESO_DA_DISTANCIA * (a.km ?? 0) : -1);
+
+/** Todos os picos analisados em um dia, do melhor para o pior. */
+export const ranquear = (dados, data, perfil) => PICOS
+  .map((pico) => ({
+    ...analisar(pico, dados.picos[pico.id].dias.find((d) => d.data === data), perfil),
+    km: distancia(perfil, pico),
+  }))
+  .sort((a, b) => ordem(b) - ordem(a));
 
 export const selo = (nota) => `<span class="selo ${nota === null ? '' : `f${faixaDaNota(nota)}`}">${decimal(nota)}</span>`;
 

@@ -10,8 +10,8 @@ export const temLuz = (hora, nascer, por) =>
   hora * 60 >= minutos(nascer) - 30 && (hora + 1) * 60 <= minutos(por) + 30;
 
 /** Horas com luz, dentro do horário livre e que ainda não passaram. */
-const horasUteis = (horas, { nascer, por, inicio = 0, fim = 24, agora = null }) => horas.filter(
-  ({ hora }) => hora >= inicio && hora < fim && temLuz(hora, nascer, por) && (agora === null || hora >= agora));
+const horasUteis = (horas, { nascer, por, inicio = 0, fim = 24, livres = [{ inicio, fim }], agora = null }) => horas.filter(
+  ({ hora }) => livres.some((l) => hora >= l.inicio && hora < l.fim) && temLuz(hora, nascer, por) && (agora === null || hora >= agora));
 
 /** Há horas para surfar, mas nenhuma tem previsão. É diferente de não haver mais horas. */
 export function faltaPrevisao(horas, limites) {
@@ -21,7 +21,7 @@ export function faltaPrevisao(horas, limites) {
 
 /**
  * @param horas   [{hora: 0-23, nota: number|null}] de um único dia
- * @param limites {nascer, por, inicio, fim, agora}; `fim` é exclusivo e `agora` só existe hoje
+ * @param limites {nascer, por, livres: [{inicio, fim}], agora}; `fim` é exclusivo e `agora` só existe hoje
  * @returns null | {inicio, fim, nota, melhorHora}; `fim` é exclusivo
  */
 export function melhorJanela(horas, limites) {

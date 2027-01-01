@@ -1,6 +1,9 @@
 import { agoraEmFloripa, previsao } from './dados/api.js';
 import { telaHoje } from './telas/hoje.js';
 import { telaPico } from './telas/pico.js';
+import { telaMapa } from './telas/mapaGeral.js';
+import { telaBoasVindas } from './telas/boasVindas.js';
+import { primeiroUso } from './perfil.js';
 import { telaPerfil } from './telas/perfil.js';
 
 const tela = document.querySelector('#tela');
@@ -35,6 +38,9 @@ async function abrir({ forcar = false } = {}) {
 
   if (caminho === '/perfil') {
     telaPerfil(tela);
+  } else if (caminho === '/' && primeiroUso()) {
+    previsao().catch(() => {}); // adianta a busca enquanto a pessoa responde
+    telaBoasVindas(tela, () => { tela.innerHTML = ESQUELETO; scrollTo(0, 0); abrir(); });
   } else {
     try {
       const dados = await previsao({ forcar });
@@ -45,6 +51,7 @@ async function abrir({ forcar = false } = {}) {
       }
       desenhado = versao(dados);
       if (caminho.startsWith('/pico/')) telaPico(tela, dados, caminho.slice(6), parametros.get('dia'), origem);
+      else if (caminho === '/mapa') telaMapa(tela, dados, parametros.get('dia'));
       else telaHoje(tela, dados, parametros.get('dia'));
     } catch (erro) {
       if (pedido !== ultimoPedido) return;
@@ -68,7 +75,7 @@ async function abrir({ forcar = false } = {}) {
 addEventListener('hashchange', () => abrir());
 // Ao voltar para o app, só redesenha se algo mudou, para não perder a rolagem nem o que estava aberto.
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || ultimaRota === '/perfil') return;
+  if (document.hidden || ultimaRota === '/perfil' || tela.querySelector('.boas-vindas')) return;
   const dados = await previsao().catch(() => null);
   if (dados && ultimaRota !== '/perfil' && versao(dados) !== desenhado) abrir();
 });
