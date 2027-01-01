@@ -2,6 +2,7 @@
 //   praia:     coordenada na praia, usada para o vento e para o marcador do mapa
 //   acesso:    aonde a navegação leva: estacionamento, fim de rua ou começo de trilha
 //   comoChegar: aviso quando não se chega de carro à areia ou o ponto é aproximado
+//   endereco:  endereço do acesso, só quando veio do dono ou da ficha do lugar no Google Maps
 //   mar:       ponto em mar aberto usado para as ondas. Não use a coordenada da praia:
 //              o modelo tem ~8 km e pode cair em água abrigada (ver CLAUDE.md)
 //   swell:     direção ideal da ondulação. Se a fonte lista várias, é o meio delas
@@ -38,11 +39,11 @@ export const PICOS = [
     swell: 90, ondas: 'L', terral: 180, ventos: 'S', exposicao: 0.25, mare: null, confirmado: false,
     nivel: 'iniciante', frequencia: null, perigos: null, fonte: AINA,
     nota: 'Canto de Jurerê. Só quebra com ondulação grande de leste. Posição aproximada.' },
-  { id: 'lambe-lambe', nome: 'Lambe-Lambe', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.39, -48.432], acesso: [-27.39099, -48.43036], mar: MAR.norte,
-    comoChegar: 'Ponto aproximado, perto de Ponta das Canas. A entrada é pelo canto da Lagoinha.',
+  { id: 'lambe-lambe', nome: 'Lambe-Lambe (Lagoinha do Norte)', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.3889, -48.4249], acesso: [-27.38985, -48.42208], mar: MAR.norte,
+    endereco: 'Estr. Jorn. Jaime de Arruda Ramos, 1280, Ponta das Canas',
     swell: 67, ondas: 'L e NE', terral: 135, ventos: 'S e L', exposicao: 0.3, mare: null, confirmado: false,
     nivel: 'avançado', frequencia: 'pouco frequente', perigos: 'Correnteza forte e pedras', fonte: AINA,
-    nota: 'Perto de Ponta das Canas, entrando pelo canto da Lagoinha. Só com ondulação grande.' },
+    nota: 'Entre Ponta das Canas e a Praia Brava. Só quebra com ondulação grande.' },
   { id: 'brava', nome: 'Brava', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.398, -48.414], acesso: [-27.39779, -48.41513], mar: MAR.norte,
     swell: 112, ondas: 'L e SE', terral: 292, ventos: 'O e NO', exposicao: 0.85, mare: null, confirmado: false,
     nivel: 'intermediário', frequencia: 'quebra com frequência', perigos: 'Fundo irregular', fonte: AINA,
@@ -77,7 +78,8 @@ export const PICOS = [
     swell: 135, ondas: 'L, SE e S', terral: 0, ventos: 'NE, N e NO', exposicao: 1, mare: null, confirmado: true,
     nivel: 'avançado', frequencia: 'quebra com frequência', perigos: 'Correntes perigosas e bastante gente na água', fonte: AINA,
     nota: 'Aberta na safra da tainha, quando lota. O surf-forecast.com indica vento de NO como o ideal.' },
-  { id: 'novo-campeche', nome: 'Novo Campeche', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.665, -48.475], acesso: [-27.66831, -48.47972], mar: MAR.campeche,
+  { id: 'novo-campeche', nome: 'Novo Campeche', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.665, -48.475], acesso: [-27.6661, -48.47553], mar: MAR.campeche,
+    endereco: 'R. Jerônimo Venâncio das Chagas, 113',
     swell: 135, ondas: 'L, SE e S', terral: 292, ventos: 'O e NO', exposicao: 1, mare: null, confirmado: false,
     nivel: 'intermediário', frequencia: 'regular', perigos: null, fonte: AINA,
     nota: 'Várias valas. O vento de oeste e noroeste é comum no outono.' },
@@ -89,11 +91,11 @@ export const PICOS = [
     swell: 157, ondas: 'S e SE', terral: 270, ventos: 'SO, O e NO', exposicao: 1, mare: null, confirmado: false,
     nivel: 'intermediário', frequencia: 'regular', perigos: 'Correntes fortes, pedras e backwash', fonte: AINA,
     nota: 'Nos dias grandes de sul, direitas atrás das pedras.' },
-  { id: 'caldeira', nome: 'Caldeira', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.728, -48.506], acesso: [-27.72827, -48.50753], mar: MAR.sul,
-    comoChegar: 'Ponto aproximado, na rodovia, perto do canto da praia.',
+  { id: 'caldeira', nome: 'Caldeirão', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.728, -48.506], acesso: [-27.72668, -48.50627], mar: MAR.sul,
+    endereco: 'Rod. Francisco Thomaz dos Santos, 3115-3163, Armação',
     swell: 67, ondas: 'L e NE', terral: 247, ventos: 'SO e O', exposicao: 0.9, mare: null, confirmado: false,
     nivel: 'intermediário', frequencia: 'regular', perigos: 'Correnteza forte e onda pesada', fonte: AINA,
-    nota: 'Canto esquerdo da Armação. Só para quem tem experiência. A maré muda bastante a onda.' },
+    nota: 'Perto do canto norte da Armação. Só para quem tem experiência. A maré muda bastante a onda.' },
   { id: 'armacao', nome: 'Armação', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.75, -48.502], acesso: [-27.75057, -48.5027], mar: MAR.sul,
     swell: 157, ondas: 'S e SE', terral: 270, ventos: 'SO, O e NO', exposicao: 0.6, mare: null, confirmado: false,
     nivel: 'intermediário', frequencia: 'pouco frequente', perigos: null, fonte: AINA,
@@ -109,6 +111,7 @@ export const PICOS = [
     nivel: 'intermediário', frequencia: 'regular', perigos: 'Correntes fortes e fundo raso no canto direito', fonte: AINA,
     nota: 'Acesso só por trilha ou barco. O surf-forecast.com indica ondulação de SE e vento de NO.' },
   { id: 'acores', nome: 'Açores', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.784, -48.524], acesso: [-27.78364, -48.52437], mar: MAR.sul,
+    endereco: 'R. das Esmeraldas, 1, Pântano do Sul',
     swell: 180, ondas: 'S', terral: 22, ventos: 'N e NE', exposicao: 0.6, mare: null, confirmado: false,
     nivel: 'intermediário', frequencia: 'pouco frequente', perigos: null, fonte: AINA,
     nota: 'Alternativa para quando o nordeste estraga as praias vizinhas.' },

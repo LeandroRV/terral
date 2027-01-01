@@ -80,6 +80,12 @@ Os valores anteriores vinham do surf-forecast.com.
 
 O mapa na tela do pico e os pontos de acesso vêm do OpenStreetMap (© colaboradores, ODbL). Os acessos não foram conferidos no local.
 
+Conferidos depois:
+- Lambe-Lambe (Lagoinha do Norte): local e endereço de acesso informados pelo dono do app.
+- Caldeirão: o dono indica o canto norte da Armação; ponto e endereço da ficha "Praia do Caldeirão" no Google Maps.
+- Novo Campeche e Açores: endereço da ficha no Google Maps.
+- Sovaco da Cobra: não encontrado no Google Maps nem na busca na web; segue aproximado.
+
 ## Posição dos picos adicionados depois
 
 Coordenadas aproximadas, tiradas do OpenStreetMap (© colaboradores, ODbL) e do mapa do guia. A `exposicao` deles é estimativa nossa. O Sovaco da Cobra é o mais incerto: o guia diz apenas "canto sul" de Jurerê.
