@@ -23,6 +23,7 @@ async function abrir({ forcar = false } = {}) {
   const parametros = new URLSearchParams(busca);
   ultimaRota = caminho;
   const pedido = ++ultimoPedido;
+  document.body.classList.remove('sem-rolagem');
 
   for (const link of document.querySelectorAll('.barra-de-telas a')) {
     const { rota } = link.dataset;

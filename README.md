@@ -8,7 +8,7 @@ Abra em <https://leandrorv.github.io/terral/> e, no celular, use "Adicionar à t
 - Ordena 24 picos por dia, com a melhor janela de cada um, e mostra a melhor nota de cada dia
 - Filtra por favoritos, distância, nível, trilha e região
 - Mostra cada pico no mapa e abre a navegação até o acesso no Google Maps ou no Waze
-- Mostra onda, vento e maré hora a hora, em até 10 dias
+- Mostra nota, onda, vento e maré hora a hora, em até 10 dias, e explica de onde veio a nota
 - Guarda seus picos favoritos e mostra todos no carrossel de destaques
 - Ajusta a nota ao seu nível e tamanho de onda, respeita seus horários e considera a distância do seu bairro na ordem do ranking
 - Abre sem internet com a última previsão
