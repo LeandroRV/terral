@@ -3,7 +3,7 @@
 export const NOTA_QUE_VALE = 5;
 
 /**
- * O melhor do dia vem primeiro; depois, os favoritos na ordem do ranking.
+ * O melhor do dia vem primeiro; depois, os favoritos na ordem em que a pessoa os deixou.
  * @param analises  [{pico, janela, podeDestacar}] já ordenadas; podeDestacar false nunca é o melhor do dia
  * @param favoritos ids dos picos salvos
  * @returns [{analise, melhorDoDia, favorito}]
@@ -17,6 +17,6 @@ export function montarDestaques(analises, favoritos) {
   const favorito = (a) => favoritos.includes(a.pico.id);
   return [
     ...(melhor ? [{ analise: melhor, melhorDoDia: true, favorito: favorito(melhor) }] : []),
-    ...analises.filter((a) => a !== melhor && favorito(a)).map((analise) => ({ analise, melhorDoDia: false, favorito: true })),
+    ...favoritos.map((id) => analises.find((a) => a.pico.id === id)).filter((a) => a && a !== melhor).map((analise) => ({ analise, melhorDoDia: false, favorito: true })),
   ];
 }

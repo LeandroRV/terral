@@ -12,10 +12,13 @@ export function lerFavoritos() {
 
 export const ehFavorito = (id) => lerFavoritos().includes(id);
 
+/** Grava a lista na ordem dada. Lança erro se o navegador bloquear o armazenamento. */
+export const salvarFavoritos = (ids) => localStorage.setItem(CHAVE, JSON.stringify(ids));
+
 /** Salva ou remove o pico. Lança erro se o navegador bloquear o armazenamento. */
 export function alternarFavorito(id) {
   const atuais = lerFavoritos();
   const salvar = !atuais.includes(id);
-  localStorage.setItem(CHAVE, JSON.stringify(salvar ? [...atuais, id] : atuais.filter((f) => f !== id)));
+  salvarFavoritos(salvar ? [...atuais, id] : atuais.filter((f) => f !== id));
   return salvar;
 }

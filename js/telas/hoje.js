@@ -4,14 +4,11 @@ import { lerFiltros, salvarFiltros } from '../filtros.js';
 import { montarDestaques, NOTA_QUE_VALE } from '../nucleo/destaques.js';
 import { FILTROS, filtrar } from '../nucleo/filtros.js';
 import { rotulo } from '../nucleo/nota.js';
-import { distancia, lerPerfil } from '../perfil.js';
-import { analisar, avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias, selo } from './comum.js';
-
-const PESO_DA_DISTANCIA = 0.015; // pontos por km, só para ordenar
+import { lerPerfil } from '../perfil.js';
+import { avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, ranquear, seletorDeDias, selo } from './comum.js';
 
 const frase = (motivos) => `${motivos.join(', ').replace(/^./, (l) => l.toUpperCase())}.`;
 const semJanela = (semPrevisao) => (semPrevisao ? 'Sem previsão para este dia.' : 'Sem horário livre com luz neste dia.');
-const ordem = (a) => (a.janela ? a.janela.nota - PESO_DA_DISTANCIA * (a.km ?? 0) : -1);
 
 export function telaHoje(tela, dados, diaPedido) {
   const perfil = lerPerfil();
@@ -24,13 +21,7 @@ export function telaHoje(tela, dados, diaPedido) {
   }
 
   const filtros = lerFiltros();
-  const analisarTodos = (data) => filtrar(PICOS
-    .map((pico) => ({
-      ...analisar(pico, dados.picos[pico.id].dias.find((d) => d.data === data), perfil),
-      km: distancia(perfil, pico),
-    }))
-    .sort((a, b) => ordem(b) - ordem(a)), filtros, favoritos);
-  const porDia = new Map(dias.map((d) => [d.data, analisarTodos(d.data)]));
+  const porDia = new Map(dias.map((d) => [d.data, filtrar(ranquear(dados, d.data, perfil), filtros, favoritos)]));
   const notaDoDia = (data) => {
     const [primeiro] = montarDestaques(porDia.get(data), favoritos);
     return primeiro?.melhorDoDia ? primeiro.analise.janela.nota : null;

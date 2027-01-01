@@ -24,19 +24,33 @@ export const BAIRROS = {
 
 const PADRAO = {
   nivel: 'intermediario', min: 0.6, max: 1.6, bairro: '',
-  semana: { inicio: 5, fim: 20 }, fimDeSemana: { inicio: 5, fim: 20 },
+  semana: [{ inicio: 5, fim: 20 }], fimDeSemana: [{ inicio: 5, fim: 20 }],
+  destacarLonge: false,
 };
+
+// Perfis antigos guardam um horário só, fora de lista.
+const emLista = (livres) => (Array.isArray(livres) ? livres : [livres]);
 
 export function lerPerfil() {
   try {
-    return { ...PADRAO, ...JSON.parse(localStorage.getItem(CHAVE)) };
+    const p = { ...PADRAO, ...JSON.parse(localStorage.getItem(CHAVE)) };
+    return { ...p, semana: emLista(p.semana), fimDeSemana: emLista(p.fimDeSemana) };
   } catch {
     return { ...PADRAO };
   }
 }
 
+let dispensado = false;
+export const dispensarBoasVindas = () => { dispensado = true; };
+/** Falta responder as perguntas do primeiro uso? Sem armazenamento, pergunta uma vez por abertura. */
+export function primeiroUso() {
+  if (dispensado) return false;
+  try { return localStorage.getItem(CHAVE) === null; } catch { return true; }
+}
+
 export const salvarPerfil = (perfil) => localStorage.setItem(CHAVE, JSON.stringify(perfil));
 
+/** Intervalos livres do dia: [{inicio, fim}]. */
 export function horarios(perfil, data) {
   const dia = new Date(`${data}T12:00:00Z`).getUTCDay();
   return dia === 0 || dia === 6 ? perfil.fimDeSemana : perfil.semana;
