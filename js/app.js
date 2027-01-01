@@ -4,6 +4,7 @@ import { telaPico } from './telas/pico.js';
 import { telaPerfil } from './telas/perfil.js';
 
 const tela = document.querySelector('#tela');
+const ESQUELETO = tela.innerHTML;
 let ultimaRota = null;
 let rotaDesenhada = null;
 let desenhado = null;
@@ -23,7 +24,7 @@ async function abrir({ forcar = false } = {}) {
   ultimaRota = caminho;
   const pedido = ++ultimoPedido;
 
-  for (const link of document.querySelectorAll('.topo nav a')) {
+  for (const link of document.querySelectorAll('.barra-de-telas a')) {
     const { rota } = link.dataset;
     if (rota === caminho) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -50,7 +51,7 @@ async function abrir({ forcar = false } = {}) {
       tela.innerHTML = `<section class="aviso"><h1>Sem previsão agora</h1>
         <p>Não foi possível buscar os dados. Verifique a internet e tente de novo.</p>
         <button type="button" id="repetir">Tentar de novo</button></section>`;
-      tela.querySelector('#repetir').addEventListener('click', () => abrir());
+      tela.querySelector('#repetir').addEventListener('click', () => { tela.innerHTML = ESQUELETO; abrir(); });
     }
   }
   const mudouDeTela = rotaDesenhada !== null && rotaDesenhada !== caminho;

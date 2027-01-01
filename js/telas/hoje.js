@@ -1,9 +1,11 @@
 import { PICOS } from '../dados/picos.js';
 import { lerFavoritos } from '../favoritos.js';
+import { lerFiltros, salvarFiltros } from '../filtros.js';
 import { montarDestaques, NOTA_QUE_VALE } from '../nucleo/destaques.js';
+import { FILTROS, filtrar } from '../nucleo/filtros.js';
 import { rotulo } from '../nucleo/nota.js';
 import { distancia, lerPerfil } from '../perfil.js';
-import { analisar, avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
+import { analisar, avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias, selo } from './comum.js';
 
 const PESO_DA_DISTANCIA = 0.015; // pontos por km, só para ordenar
 
@@ -21,37 +23,75 @@ export function telaHoje(tela, dados, diaPedido) {
     return;
   }
 
-  const analisarTodos = (data) => PICOS
+  const filtros = lerFiltros();
+  const analisarTodos = (data) => filtrar(PICOS
     .map((pico) => ({
       ...analisar(pico, dados.picos[pico.id].dias.find((d) => d.data === data), perfil),
       km: distancia(perfil, pico),
     }))
-    .sort((a, b) => ordem(b) - ordem(a));
+    .sort((a, b) => ordem(b) - ordem(a)), filtros, favoritos);
+  const porDia = new Map(dias.map((d) => [d.data, analisarTodos(d.data)]));
+  const notaDoDia = (data) => {
+    const [primeiro] = montarDestaques(porDia.get(data), favoritos);
+    return primeiro?.melhorDoDia ? primeiro.analise.janela.nota : null;
+  };
 
   let data = dias.some((d) => d.data === diaPedido) ? diaPedido : dias[0].data;
-  let analises = analisarTodos(data);
+  let analises = porDia.get(data);
   // Quando hoje já acabou e ninguém escolheu o dia, abre em amanhã.
-  if (!diaPedido && !analises.some((a) => a.janela || a.semPrevisao) && dias[1]) {
+  if (!diaPedido && analises.length > 0 && !analises.some((a) => a.janela || a.semPrevisao) && dias[1]) {
     data = dias[1].data;
-    analises = analisarTodos(data);
+    analises = porDia.get(data);
   }
 
-  const grupo = (titulo, regiao) => `
-    <section><h2>${titulo}</h2><ol class="ranking">
-      ${analises.filter((a) => a.pico.regiao === regiao).map((a) => linha(a, data, favoritos.includes(a.pico.id))).join('')}
-    </ol></section>`;
+  const destaques = montarDestaques(analises, favoritos);
+  // O melhor do dia já está no cartão: a lista segue com os outros.
+  const melhor = destaques.find((d) => d.melhorDoDia)?.analise;
+  const outros = analises.filter((a) => a !== melhor);
 
   tela.innerHTML = `
     ${avisoDeConexao(dados)}
-    ${seletorDeDias(dias, data, '/')}
+    ${seletorDeDias(dias, data, '/', notaDoDia)}
     ${avisoDeTendencia(data)}
-    ${carrossel(montarDestaques(analises, favoritos), data, analises.some((a) => a.semPrevisao))}
-    ${grupo('Florianópolis', 'floripa')}
-    ${grupo('Região metropolitana', 'metropolitana')}
+    ${chips(filtros, perfil)}
+    ${analises.length === 0 ? semResultado : carrossel(destaques, data, analises.some((a) => a.semPrevisao))}
+    ${outros.length === 0 ? '' : `<section><h2>${melhor ? 'Outros picos' : 'Picos'}</h2>
+      <ol class="ranking">${outros.map((a) => linha(a, data, favoritos.includes(a.pico.id))).join('')}</ol>
+      ${outros.some((a) => !a.pico.confirmado) ? `<p class="nota-de-rodape">${ESTIMADA} Ficha estimada: a nota é menos segura.</p>` : ''}</section>`}
     ${estadoDosDados(dados)}`;
   ligarAtualizar(tela);
   ligarCarrossel(tela);
   centralizarDia(tela);
+  ligarFiltros(tela, (novos) => {
+    salvarFiltros(novos);
+    telaHoje(tela, dados, diaPedido ?? (data === dias[0].data ? null : data));
+  });
+}
+
+const ESTIMADA = '<svg class="estimada" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M6.500 13.500q2.750-5 5.500-1.500t5.500-1.500"/></svg>';
+
+const semResultado = `<section class="aviso"><h1>Nenhum pico com esses filtros</h1>
+  <p>Desligue um deles para ver mais opções.</p><button type="button" data-limpar>Limpar filtros</button></section>`;
+
+// Sem bairro não há distância: o filtro leva ao lugar de informar.
+const chips = (ativos, perfil) => `<div class="chips" role="group" aria-label="Filtrar os picos">
+  ${Object.entries(FILTROS).map(([id, { nome }]) => (id === 'perto' && !perfil.bairro
+    ? `<a href="#/perfil">${nome}<span class="so-leitor">: informe seu bairro no perfil</span></a>`
+    : `<button type="button" data-filtro="${id}" aria-pressed="${ativos.includes(id)}">${nome}</button>`)).join('')}</div>`;
+
+function ligarFiltros(tela, aplicar) {
+  const faixa = tela.querySelector('.chips');
+  faixa.addEventListener('click', (e) => {
+    const id = e.target.closest('[data-filtro]')?.dataset.filtro;
+    if (!id) return;
+    const ativos = lerFiltros();
+    const posicao = faixa.scrollLeft;
+    aplicar(ativos.includes(id) ? ativos.filter((f) => f !== id) : [...ativos, id]);
+    // A tela foi redesenhada: devolve o foco e a posição da faixa.
+    tela.querySelector('.chips').scrollLeft = posicao;
+    tela.querySelector(`[data-filtro="${id}"]`).focus({ preventScroll: true });
+  });
+  tela.querySelector('[data-limpar]')?.addEventListener('click', () => aplicar([]));
 }
 
 function carrossel(destaques, data, semPrevisao) {
@@ -111,16 +151,16 @@ function ligarCarrossel(tela) {
 
 function linha({ pico, janela, melhor, km, semPrevisao, acima }, data, favorito) {
   const detalhe = janela
-    ? `${metros(melhor.avaliacao.altura)}, ${inteiro(melhor.avaliacao.periodo, ' s')}, vento ${melhor.avaliacao.vento} de ${inteiro(melhor.vento, ' km/h')}`
-    : semJanela(semPrevisao);
+    ? [metros(melhor.avaliacao.altura), inteiro(melhor.avaliacao.periodo, ' s'), `${melhor.avaliacao.vento} ${inteiro(melhor.vento, ' km/h')}`]
+    : [semJanela(semPrevisao)];
+  if (km !== null) detalhe.push(`${km} km`);
+  const avisos = [acima ? 'Acima do seu nível' : '', pico.trilha === 'longa' ? 'Trilha longa' : ''].filter(Boolean);
   return `<li><a href="#/pico/${pico.id}?dia=${data}">
-    ${carta(pico, melhor, 52)}
-    <span class="ranking-nome"><strong>${pico.nome}${favorito ? ` ${ESTRELA}<span class="so-leitor">, favorito</span>` : ''}</strong>
-      <span>${detalhe}</span>
-      ${acima ? '<span class="acima">Acima do seu nível</span>' : ''}
-      ${km === null ? '' : `<span>${km} km em linha reta</span>`}
-      ${pico.confirmado ? '' : '<span class="a-confirmar">Ficha a confirmar</span>'}</span>
-    <span class="ranking-nota"><strong>${janela ? decimal(janela.nota) : '–'}</strong>
+    ${carta(pico, melhor, 44)}
+    <span class="ranking-nome"><strong>${pico.nome}${favorito ? ` ${ESTRELA}<span class="so-leitor">, favorito</span>` : ''}${pico.confirmado ? '' : ` ${ESTIMADA}<span class="so-leitor">, ficha estimada</span>`}</strong>
+      <span>${detalhe.join(' · ')}</span>
+      ${avisos.length ? `<span class="acima">${avisos.join(' · ')}</span>` : ''}</span>
+    <span class="ranking-nota">${selo(janela?.nota ?? null)}
       <span>${janela ? `${janela.inicio}h–${janela.fim}h` : ''}</span></span>
   </a></li>`;
 }
