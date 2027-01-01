@@ -1,11 +1,12 @@
 import { PICOS } from '../dados/picos.js';
 import { lerFavoritos } from '../favoritos.js';
-import { lerFiltros, salvarFiltros } from '../filtros.js';
+import { lerFiltros } from '../filtros.js';
 import { montarDestaques, NOTA_QUE_VALE } from '../nucleo/destaques.js';
-import { FILTROS, filtrar } from '../nucleo/filtros.js';
-import { rotulo } from '../nucleo/nota.js';
+import { filtrar } from '../nucleo/filtros.js';
+import { rotulo, rumo } from '../nucleo/nota.js';
 import { lerPerfil } from '../perfil.js';
-import { avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, ranquear, seletorDeDias, selo } from './comum.js';
+import { chips, ligarFiltros, SEM_RESULTADO } from './chips.js';
+import { avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, mareNaHora, metros, nomeDoDia, ranquear, seletorDeDias, selo, ventoPorExtenso } from './comum.js';
 
 const frase = (motivos) => `${motivos.join(', ').replace(/^./, (l) => l.toUpperCase())}.`;
 const semJanela = (semPrevisao) => (semPrevisao ? 'Sem previsão para este dia.' : 'Sem horário livre com luz neste dia.');
@@ -45,7 +46,7 @@ export function telaHoje(tela, dados, diaPedido) {
     ${seletorDeDias(dias, data, '/', notaDoDia)}
     ${avisoDeTendencia(data)}
     ${chips(filtros, perfil)}
-    ${analises.length === 0 ? semResultado : carrossel(destaques, data, analises.some((a) => a.semPrevisao))}
+    ${analises.length === 0 ? SEM_RESULTADO : carrossel(destaques, data, analises.some((a) => a.semPrevisao))}
     ${outros.length === 0 ? '' : `<section><h2>${melhor ? 'Outros picos' : 'Picos'}</h2>
       <ol class="ranking">${outros.map((a) => linha(a, data, favoritos.includes(a.pico.id))).join('')}</ol>
       ${outros.some((a) => !a.pico.confirmado) ? `<p class="nota-de-rodape">${ESTIMADA} Ficha estimada: a nota é menos segura.</p>` : ''}</section>`}
@@ -53,37 +54,10 @@ export function telaHoje(tela, dados, diaPedido) {
   ligarAtualizar(tela);
   ligarCarrossel(tela);
   centralizarDia(tela);
-  ligarFiltros(tela, (novos) => {
-    salvarFiltros(novos);
-    telaHoje(tela, dados, diaPedido ?? (data === dias[0].data ? null : data));
-  });
+  ligarFiltros(tela, () => telaHoje(tela, dados, diaPedido ?? (data === dias[0].data ? null : data)));
 }
 
 const ESTIMADA = '<svg class="estimada" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M6.500 13.500q2.750-5 5.500-1.500t5.500-1.500"/></svg>';
-
-const semResultado = `<section class="aviso"><h1>Nenhum pico com esses filtros</h1>
-  <p>Desligue um deles para ver mais opções.</p><button type="button" data-limpar>Limpar filtros</button></section>`;
-
-// Sem bairro não há distância: o filtro leva ao lugar de informar.
-const chips = (ativos, perfil) => `<div class="chips" role="group" aria-label="Filtrar os picos">
-  ${Object.entries(FILTROS).map(([id, { nome }]) => (id === 'perto' && !perfil.bairro
-    ? `<a href="#/perfil">${nome}<span class="so-leitor">: informe seu bairro no perfil</span></a>`
-    : `<button type="button" data-filtro="${id}" aria-pressed="${ativos.includes(id)}">${nome}</button>`)).join('')}</div>`;
-
-function ligarFiltros(tela, aplicar) {
-  const faixa = tela.querySelector('.chips');
-  faixa.addEventListener('click', (e) => {
-    const id = e.target.closest('[data-filtro]')?.dataset.filtro;
-    if (!id) return;
-    const ativos = lerFiltros();
-    const posicao = faixa.scrollLeft;
-    aplicar(ativos.includes(id) ? ativos.filter((f) => f !== id) : [...ativos, id]);
-    // A tela foi redesenhada: devolve o foco e a posição da faixa.
-    tela.querySelector('.chips').scrollLeft = posicao;
-    tela.querySelector(`[data-filtro="${id}"]`).focus({ preventScroll: true });
-  });
-  tela.querySelector('[data-limpar]')?.addEventListener('click', () => aplicar([]));
-}
 
 function carrossel(destaques, data, semPrevisao) {
   if (destaques.length === 0 && semPrevisao) {
@@ -103,7 +77,21 @@ function carrossel(destaques, data, semPrevisao) {
   </section>`;
 }
 
-function destaque({ analise: { pico, janela, melhor, semPrevisao, acima }, melhorDoDia, favorito }, data, primeiro) {
+/** Onda, vento e maré no melhor horário. A onda vem primeiro e maior. */
+function numeros(horas, h) {
+  const mare = mareNaHora(horas, h.hora);
+  return `<dl class="numeros">
+    <div class="onda"><dt>Onda às ${h.hora}h</dt><dd><strong>${metros(h.avaliacao.altura)}</strong> ${inteiro(h.avaliacao.periodo, ' s')}, de ${rumo(h.direcao)}</dd></div>
+    <div><dt>Vento</dt><dd><strong>${inteiro(h.vento, ' km/h')}</strong> ${h.tipoVento}, de ${rumo(h.ventoDirecao)}</dd></div>
+    <div><dt>Maré</dt><dd>${mare ? `<strong>${mare.altura}</strong> ${mare.sentido ?? ''}` : 'sem previsão'}</dd></div></dl>`;
+}
+
+/** Como está neste momento, quando ainda há luz e não é a própria melhor hora. */
+const situacaoAgora = ({ agora, comLuz, melhor }) => (!agora?.avaliacao || !comLuz || agora === melhor ? '' : `
+  <p class="neste-momento"><strong>Agora, ${agora.hora}h</strong> ${selo(agora.nota)} onda de ${metros(agora.avaliacao.altura)}, vento ${ventoPorExtenso(agora)}</p>`);
+
+function destaque({ analise, melhorDoDia, favorito }, data, primeiro) {
+  const { pico, horas, janela, melhor, semPrevisao, acima } = analise;
   const titulo = primeiro ? 'h1' : 'h2';
   const vale = !melhorDoDia || janela.nota >= NOTA_QUE_VALE;
   const nomes = [favorito ? 'favorito' : '', melhorDoDia && vale ? 'melhor do dia' : ''].filter(Boolean).join(' e ');
@@ -121,6 +109,8 @@ function destaque({ analise: { pico, janela, melhor, semPrevisao, acima }, melho
       <div class="destaque-lado">${carta(pico, melhor, 88)}
         ${janela ? `<p><strong>${decimal(janela.nota)}</strong> ${rotulo(janela.nota)}</p>` : ''}</div>
       ${acima ? '<p class="acima">Acima do seu nível</p>' : ''}
+      ${janela ? numeros(horas, melhor) : ''}
+      ${situacaoAgora(analise)}
       <p class="motivos">${texto}${pico.confirmado ? '' : ' <em>Ficha a confirmar.</em>'}</p>
     </a>`;
 }
@@ -140,9 +130,10 @@ function ligarCarrossel(tela) {
   }, { passive: true });
 }
 
-function linha({ pico, janela, melhor, km, semPrevisao, acima }, data, favorito) {
+function linha({ pico, horas, janela, melhor, km, semPrevisao, acima }, data, favorito) {
+  const mare = janela && mareNaHora(horas, melhor.hora);
   const detalhe = janela
-    ? [metros(melhor.avaliacao.altura), inteiro(melhor.avaliacao.periodo, ' s'), `${melhor.avaliacao.vento} ${inteiro(melhor.vento, ' km/h')}`]
+    ? [`<b class="onda">${metros(melhor.avaliacao.altura)}</b>`, inteiro(melhor.avaliacao.periodo, ' s'), ventoPorExtenso(melhor), ...(mare ? [`maré ${mare.altura}${mare.sentido ? ` ${mare.sentido}` : ''}`] : [])]
     : [semJanela(semPrevisao)];
   if (km !== null) detalhe.push(`${km} km`);
   const avisos = [acima ? 'Acima do seu nível' : '', pico.trilha === 'longa' ? 'Trilha longa' : ''].filter(Boolean);

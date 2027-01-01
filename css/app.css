@@ -50,21 +50,30 @@ p { margin: .35rem 0; }
 .dias a { flex: none; display: grid; justify-items: center; gap: .3rem; min-width: 4.1rem; padding: .5rem .5rem .6rem; color: var(--tinta-2); text-decoration: none; border-bottom: 3px solid transparent; }
 .dias a[aria-current] { color: var(--tinta); font-weight: 700; border-color: var(--parafina); }
 
-.destaque { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: .75rem 1rem; padding: 1.25rem; border-radius: 1.25rem; background: var(--mar); color: #fff; text-decoration: none; }
+.destaque { display: flex; flex-wrap: wrap; align-content: start; gap: .75rem 1rem; padding: 1.25rem; border-radius: 1.25rem; background: var(--mar); color: #fff; text-decoration: none; }
 .destaque.vazio { display: block; }
 .destaque :is(h1, h2) { font-size: 1.9rem; line-height: 1.05; letter-spacing: -.03em; font-weight: 800; margin: 0; }
 .destaque .papel { margin: 0 0 .35rem; font-size: .875rem; }
 .destaque a { color: var(--parafina); }
 .destaque .faixa { display: inline-block; margin: .6rem 0 0; padding: .1rem .55rem; border-radius: .35rem; background: var(--parafina); color: #1d2a10; font-size: 1.35rem; font-weight: 800; }
-.destaque .motivos { grid-column: 1 / -1; margin: 0; }
+.numeros { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem 1.25rem; margin: 0; }
+.numeros :is(dt, dd) { margin: 0; font-size: .875rem; line-height: 1.3; }
+.numeros strong { display: block; font-size: 1.15rem; }
+.numeros .onda strong { font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; }
+.neste-momento { margin: 0; padding-top: .6rem; border-top: 1px solid rgb(255 255 255 / .35); font-size: .9375rem; }
+.destaque .motivos { margin: 0; }
+/* Com letra grande, a nota desce em vez de espremer o nome. */
+.destaque > div:first-child { flex: 1 1 9rem; min-width: min-content; }
+.destaque > :is(.numeros, .neste-momento, .motivos) { flex: 0 0 100%; }
 .destaque-lado { text-align: center; }
 .destaque-lado p { max-width: 7rem; margin: .4rem auto 0; line-height: 1.2; }
 .destaque-lado strong { display: block; font-size: 1.6rem; }
 
 .ranking { list-style: none; margin: 0; padding: 0; }
 .ranking li + li { border-top: 1px solid var(--traco); }
-.ranking a { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: center; padding: .6rem 0; color: inherit; text-decoration: none; }
+.ranking a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; overflow-wrap: anywhere; gap: .75rem; align-items: center; padding: .6rem 0; color: inherit; text-decoration: none; }
 .ranking span span:not(.selo) { display: block; color: var(--tinta-2); font-size: .875rem; }
+.ranking .onda { color: var(--tinta); font-size: 1rem; }
 .ranking-nota { text-align: right; }
 .a-confirmar { font-style: italic; color: var(--tinta-2); }
 
@@ -109,6 +118,12 @@ p { margin: .35rem 0; }
 .vento-sem { fill: var(--traco); }
 .h-fundo { fill: var(--fundo); }
 .h-risco { fill: var(--maral); }
+.passou { fill: var(--fundo); opacity: .6; }
+.agora { stroke: var(--maral); stroke-width: 2.5; }
+.legenda i.agora { width: .2rem; height: 1rem; background: var(--maral); }
+.atalhos-de-hora { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 .25rem; }
+.atalhos-de-hora button { display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: .3rem .8rem; border: 1.5px solid var(--traco); background: none; color: var(--tinta); font-size: .9375rem; }
+.atalhos-de-hora [aria-pressed=true] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
 .legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .5rem 0 0; padding: 0; list-style: none; font-size: .875rem; }
 .legenda li { display: flex; align-items: center; gap: .35rem; }
 .legenda i.janela { width: 1.1rem; height: .35rem; border-radius: 1rem; background: var(--tinta); }
@@ -128,7 +143,8 @@ th, td { padding: .35rem .5rem .35rem 0; text-align: left; border-bottom: 1px so
 .ficha dt { color: var(--tinta-2); }
 .ficha dd { margin: 0; }
 
-.perfil { display: grid; gap: 1.25rem; }
+.perfil { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+.perfil :is(fieldset, select) { min-width: 0; max-width: 100%; }
 .perfil > label { display: grid; gap: .35rem; font-weight: 600; }
 fieldset { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; border: 0; }
 legend { padding: 0 0 .35rem; font-weight: 600; }
@@ -152,15 +168,19 @@ button.ligacao { min-height: 2.75rem; padding: .5rem; background: none; color: v
 @media (prefers-reduced-motion: no-preference) { .carrossel { scroll-behavior: smooth; } }
 
 .estrela { vertical-align: -.15em; fill: var(--parafina); stroke: #8a6a00; stroke-width: 1; stroke-linejoin: round; }
-.titulo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.titulo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1rem; }
+.titulo h1 { overflow-wrap: anywhere; }
+.acoes-do-pico { display: flex; flex-wrap: wrap; gap: .5rem; }
 .favorito { flex: none; display: flex; align-items: center; gap: .4rem; padding: .65rem .9rem; border: 1.5px solid var(--acento); background: none; color: var(--tinta); }
 .favorito .estrela { fill: none; stroke: currentColor; stroke-width: 2; }
 .favorito[aria-pressed=true] { border-color: var(--parafina); background: var(--parafina); color: #1d2a10; }
 .favorito[aria-pressed=true] .estrela { fill: currentColor; }
+.favorito .rota { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .recado:empty { display: none; }
 .ranking span .so-leitor, .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .mapa { margin-top: 1.5rem; }
+.mapa h2 { scroll-margin-top: 1rem; outline: none; }
 .mapa-quadro { position: relative; display: grid; gap: .5rem; margin: .5rem 0; }
 .mapa iframe { width: 100%; height: 15rem; border: 1px solid var(--traco); border-radius: .6rem; }
 .mapa-quadro.ampliado { position: fixed; inset: 0; z-index: 10; grid-template-rows: 1fr auto; margin: 0; padding: max(.75rem, env(safe-area-inset-top)) .75rem max(.75rem, env(safe-area-inset-bottom)); background: var(--fundo); }
@@ -186,7 +206,7 @@ button.ligacao { min-height: 2.75rem; padding: .5rem; background: none; color: v
 .alerta.forte { border: 2px solid var(--maral); }
 .acima { font-weight: 700; }
 .ranking span span.acima:not(.selo) { color: var(--tinta); }
-.destaque .acima { grid-column: 1 / -1; justify-self: start; margin: 0; padding: .1rem .55rem; border: 1.5px solid currentColor; border-radius: .35rem; font-size: .875rem; }
+.destaque .acima { margin: 0; padding: .1rem .55rem; border: 1.5px solid currentColor; border-radius: .35rem; font-size: .875rem; }
 
 .selo { display: inline-block; min-width: 2.6rem; padding: .05rem .4rem; border-radius: .4rem; background: var(--traco); color: var(--tinta); font-weight: 800; text-align: center; }
 .selo.f0 { background: #dbe3e5; color: #3b5057; }
@@ -218,10 +238,11 @@ button.ligacao { min-height: 2.75rem; padding: .5rem; background: none; color: v
 /* Segura o texto de leitor de tela dentro da faixa que rola. */
 .dias a, .chips > *, .ranking a { position: relative; }
 
-.segmentos { flex-wrap: nowrap; gap: 0; }
-.segmentos label { flex: 1; }
+/* Com letra grande, os níveis quebram a linha em vez de sair da tela. */
+.segmentos { gap: 0; }
+.segmentos label { flex: 1 0 auto; }
 .segmentos input { position: absolute; opacity: 0; }
-.segmentos span { display: grid; place-items: center; min-height: 3rem; border: 1.5px solid var(--tinta-2); font-size: .9375rem; font-weight: 600; cursor: pointer; }
+.segmentos span { display: grid; place-items: center; min-height: 3rem; padding: 0 .4rem; border: 1.5px solid var(--tinta-2); font-size: .9375rem; font-weight: 600; cursor: pointer; }
 .segmentos label + label span { margin-left: -1.5px; }
 .segmentos label:first-of-type span { border-radius: .6rem 0 0 .6rem; }
 .segmentos label:last-of-type span { border-radius: 0 .6rem .6rem 0; }
@@ -246,7 +267,7 @@ button.ligacao { min-height: 2.75rem; padding: .5rem; background: none; color: v
 .favoritos [data-subir]:disabled { opacity: .3; }
 
 .mapa-geral { position: relative; margin: 0 -1rem; }
-.mapa-rolagem { height: clamp(18rem, 100dvh - 21rem, 44rem); overflow: auto; overscroll-behavior: contain; scrollbar-width: none; background: #aad3df; }
+.mapa-rolagem { height: clamp(18rem, 100dvh - 25rem, 44rem); overflow: auto; overscroll-behavior: contain; scrollbar-width: none; background: #aad3df; }
 .mapa-chao { position: relative; margin: 0 auto; overflow: hidden; }
 .mapa-chao img { position: absolute; max-width: none; user-select: none; }
 .mapa-chao svg { position: absolute; inset: 0; }

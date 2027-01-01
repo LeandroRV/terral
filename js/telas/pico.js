@@ -17,7 +17,7 @@ export function telaPico(tela, dados, id, diaPedido, origem = '/') {
   }
   const dia = dias.find((d) => d.data === diaPedido) ?? dias[0];
   const perfil = lerPerfil();
-  const { horas, janela, semPrevisao, acima } = analisar(pico, dia, perfil);
+  const { horas, janela, semPrevisao, acima, agora: nesteMomento } = analisar(pico, dia, perfil);
   const notaDoDia = (data) => analisar(pico, dias.find((d) => d.data === data), perfil).janela?.nota ?? null;
   const agora = agoraEmFloripa();
   const horaInicial = janela?.melhorHora ?? (dia.data === agora.data ? agora.hora : 9);
@@ -28,7 +28,8 @@ export function telaPico(tela, dados, id, diaPedido, origem = '/') {
     ${seletorDeDias(dias, dia.data, `/pico/${id}`, notaDoDia)}
     ${avisoDeTendencia(dia.data)}
     <div class="titulo"><h1>${pico.nome}</h1>
-      <button type="button" class="favorito" aria-pressed="false">${ESTRELA}<span>Favoritar</span></button></div>
+      <div class="acoes-do-pico"><button type="button" class="favorito" aria-pressed="false">${ESTRELA}<span>Favoritar</span></button>
+        <button type="button" class="favorito" data-rota-da-praia><svg class="rota" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Como chegar</button></div></div>
     <p class="recado" role="status"></p>
     <p class="sub">${pico.cidade}. ${janela
       ? `Melhor janela: <strong>${janela.inicio}h às ${janela.fim}h</strong> ${selo(janela.nota)}`
@@ -38,8 +39,9 @@ export function telaPico(tela, dados, id, diaPedido, origem = '/') {
     <section class="horas" aria-label="Hora a hora">
       <div class="leitura" id="leitura"></div>
       <label class="so-leitor">Hora do dia <input type="range" min="0" max="23" value="${horaInicial}" id="hora"></label>
+      ${nesteMomento ? atalhosDeHora(nesteMomento, janela) : ''}
       <p class="dica">Toque ou arraste no gráfico para escolher a hora.</p>
-      ${linhaDoTempo(horas, dia, janela)}
+      ${linhaDoTempo(horas, dia, janela, nesteMomento?.hora ?? null)}
       ${resumoDaMare(horas)}
     </section>
 
@@ -49,17 +51,29 @@ export function telaPico(tela, dados, id, diaPedido, origem = '/') {
     ${ficha(pico)}
     ${estadoDosDados(dados)}`;
 
-  ligarLinhaDoTempo(tela.querySelector('.horas'), (hora) => {
+  const irParaHora = ligarLinhaDoTempo(tela.querySelector('.horas'), (hora) => {
+    for (const b of tela.querySelectorAll('[data-hora]')) b.setAttribute('aria-pressed', Number(b.dataset.hora) === hora);
     const h = horas[hora];
     tela.querySelector('#leitura').innerHTML = leitura(pico, h, sentido(horas.map((i) => i.mare), hora));
     tela.querySelector('#porque').innerHTML = porque(pico, h, perfil);
     return `${hora} horas, ${h.avaliacao ? `nota ${decimal(h.nota)}, ${rotulo(h.nota)}, onda de ${metros(h.avaliacao.altura)}, vento ${h.avaliacao.vento}` : 'sem previsão'}`;
+  });
+  for (const b of tela.querySelectorAll('[data-hora]')) b.addEventListener('click', () => irParaHora(Number(b.dataset.hora)));
+  tela.querySelector('[data-rota-da-praia]').addEventListener('click', () => {
+    const titulo = tela.querySelector('.mapa h2');
+    titulo.focus({ preventScroll: true });
+    titulo.scrollIntoView();
   });
   ligarAtualizar(tela);
   centralizarDia(tela);
   ligarFavorito(tela, pico);
   ligarMapa(tela);
 }
+
+/** Hoje, a hora atual e a melhor ficam a um toque. */
+const atalhosDeHora = (agora, janela) => `<div class="atalhos-de-hora" role="group" aria-label="Ir para a hora">
+  <button type="button" data-hora="${agora.hora}">${janela?.melhorHora === agora.hora ? 'Agora é a melhor hora' : 'Agora'}, ${agora.hora}h ${selo(agora.nota)}</button>
+  ${janela && janela.melhorHora !== agora.hora ? `<button type="button" data-hora="${janela.melhorHora}">Melhor, ${janela.melhorHora}h ${selo(janela.nota)}</button>` : ''}</div>`;
 
 function leitura(pico, h, mare) {
   const a = h.avaliacao;
@@ -68,7 +82,7 @@ function leitura(pico, h, mare) {
     <div><h2>${h.hora}h ${selo(a.valor)} ${rotulo(a.valor)}</h2>
       <p>Onda de <strong>${metros(a.altura)}</strong>, ${inteiro(a.periodo, ' s')}, de ${rumo(h.direcao)}</p>
       <p>Vento <strong>${a.vento}</strong> de ${rumo(h.ventoDirecao)}, ${inteiro(h.vento, ' km/h')}</p>
-      <p class="dica">Rajadas ${inteiro(h.rajada)}${mare ? ` · maré ${mare}` : ''} · água ${inteiro(h.agua, ' °C')}</p></div>`;
+      <p class="dica">Rajadas ${inteiro(h.rajada, ' km/h')}${h.mare === null ? '' : ` · maré ${metros(h.mare)}${mare ? ` ${mare}` : ''}`} · água ${inteiro(h.agua, ' °C')}</p></div>`;
 }
 
 function resumoDaMare(horas) {
