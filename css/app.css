@@ -166,10 +166,9 @@ button.ligacao { min-height: 2.75rem; padding: .5rem; background: none; color: v
 .mapa-quadro.ampliado { position: fixed; inset: 0; z-index: 10; grid-template-rows: 1fr auto; margin: 0; padding: max(.75rem, env(safe-area-inset-top)) .75rem max(.75rem, env(safe-area-inset-bottom)); background: var(--fundo); }
 .mapa-quadro.ampliado iframe { height: 100%; }
 .como-chegar { font-weight: 600; }
-.navegar { display: flex; flex-wrap: wrap; gap: .5rem; }
+.navegar { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .navegar { margin: 0; }
-.navegar a { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; padding: 0 1.25rem; border: 1.5px solid var(--acento); border-radius: .6rem; font-weight: 700; text-decoration: none; }
-.navegar .principal { flex: 1; border-color: var(--mar); background: var(--mar); color: #fff; }
+.navegar a { display: grid; place-items: center; align-content: center; min-height: 3.75rem; padding: .4rem .5rem; border-radius: .6rem; background: var(--mar); color: #fff; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; }
 .navegar small { font-weight: 400; }
 .ampliar { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--traco); background: var(--fundo); color: var(--tinta); }
 .ampliar path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
