@@ -15,7 +15,7 @@ const icone = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidde
 const AMPLIAR = icone('M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7');
 const FECHAR = icone('M5 5l14 14M19 5L5 19');
 
-export const mapa = (pico) => `<section class="mapa"><h2>Como chegar</h2>
+export const mapa = (pico) => `<section class="mapa"><h2 tabindex="-1">Como chegar</h2>
   <div class="mapa-quadro">
     ${navigator.onLine
       ? `<iframe title="Mapa de ${pico.nome}" src="${enderecoDoMapa(pico.praia)}" loading="lazy"></iframe>

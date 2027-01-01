@@ -1,10 +1,13 @@
 // Todos os picos no mapa, com a nota do dia. Os quadros vêm do OpenStreetMap; os marcadores funcionam sem eles.
 import { PICOS } from '../dados/picos.js';
 import { lerFavoritos } from '../favoritos.js';
+import { lerFiltros } from '../filtros.js';
 import { montarDestaques } from '../nucleo/destaques.js';
+import { filtrar } from '../nucleo/filtros.js';
 import { faixaDaNota, rotulo } from '../nucleo/nota.js';
 import { afastar, moldura, noMundo, QUADRO } from '../nucleo/projecao.js';
 import { lerPerfil } from '../perfil.js';
+import { chips, ligarFiltros, SEM_RESULTADO } from './chips.js';
 import { avisoDeConexao, avisoDeTendencia, centralizarDia, decimal, diasValidos, estadoDosDados, inteiro, ligarAtualizar, metros, ranquear, seletorDeDias, selo } from './comum.js';
 
 const ZOOM = { min: 11, max: 13 };
@@ -22,26 +25,36 @@ export function telaMapa(tela, dados, diaPedido) {
     ligarAtualizar(tela);
     return;
   }
-  const porDia = new Map(dias.map((d) => [d.data, ranquear(dados, d.data, perfil)]));
+  const filtros = lerFiltros();
+  const porDia = new Map(dias.map((d) => [d.data, filtrar(ranquear(dados, d.data, perfil), filtros, favoritos)]));
   const melhorDo = (data) => montarDestaques(porDia.get(data), favoritos).find((d) => d.melhorDoDia)?.analise;
   let data = dias.some((d) => d.data === diaPedido) ? diaPedido : dias[0].data;
   // Quando hoje já acabou, abre em amanhã, como na lista.
-  if (!diaPedido && !porDia.get(data).some((a) => a.janela || a.semPrevisao) && dias[1]) data = dias[1].data;
+  if (!diaPedido && porDia.get(data).length > 0 && !porDia.get(data).some((a) => a.janela || a.semPrevisao) && dias[1]) data = dias[1].data;
   const analises = new Map(porDia.get(data).map((a) => [a.pico.id, a]));
-  estado.pico ??= melhorDo(data)?.pico.id ?? PICOS[0].id;
+  // O filtro pode ter tirado o pico escolhido: mostra o melhor dos que ficaram.
+  const trocou = estado.pico !== null && analises.size > 0 && !analises.has(estado.pico);
+  if (!analises.has(estado.pico)) estado.pico = melhorDo(data)?.pico.id ?? porDia.get(data)[0]?.pico.id ?? estado.pico;
 
   tela.innerHTML = `
     <h1 class="so-leitor">Mapa dos picos</h1>
     ${avisoDeConexao(dados)}
     ${seletorDeDias(dias, data, '/mapa', (d) => melhorDo(d)?.janela.nota ?? null)}
     ${avisoDeTendencia(data)}
-    <div class="mapa-geral">
+    ${chips(filtros, perfil)}
+    ${analises.size === 0 ? SEM_RESULTADO : ''}
+    <div class="mapa-geral" ${analises.size === 0 ? 'hidden' : ''}>
       <div class="mapa-rolagem" tabindex="0" role="group" aria-label="Mapa com a nota de cada pico"><div class="mapa-chao"></div></div>
       <div class="mapa-zoom"><button type="button" data-zoom="1" aria-label="Aproximar">+</button><button type="button" data-zoom="-1" aria-label="Afastar">−</button></div>
       <p class="mapa-credito">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
     </div>
     <div class="mapa-cartao" role="status"></div>
     ${estadoDosDados(dados)}`;
+
+  ligarAtualizar(tela);
+  centralizarDia(tela);
+  ligarFiltros(tela, () => telaMapa(tela, dados, diaPedido ?? (data === dias[0].data ? null : data)));
+  if (analises.size === 0) return;
 
   const rolagem = tela.querySelector('.mapa-rolagem');
   const chao = tela.querySelector('.mapa-chao');
@@ -79,7 +92,8 @@ export function telaMapa(tela, dados, diaPedido) {
     quadro = moldura(pontos, FOLGA);
     postos = new Set();
     chao.style.cssText = `width:${quadro.largura}px;height:${quadro.altura}px`;
-    const marcas = afastar(pontos, DISTANCIA);
+    // A moldura é a de todos os picos, para o mapa não pular quando o filtro muda.
+    const marcas = afastar(pontos.filter(({ pico }) => analises.has(pico.id)), DISTANCIA);
     const em = (v, eixo) => (v - quadro[eixo]).toFixed(1);
     chao.innerHTML = `<svg width="${quadro.largura}" height="${quadro.altura}" aria-hidden="true">${marcas.map((m) => `
         <path d="M${em(m.x, 'x')} ${em(m.y, 'y')}L${em(m.mx, 'x')} ${em(m.my, 'y')}"/><circle cx="${em(m.x, 'x')}" cy="${em(m.y, 'y')}" r="3.5"/>`).join('')}</svg>
@@ -108,7 +122,7 @@ export function telaMapa(tela, dados, diaPedido) {
   };
 
   desenhar();
-  if (estado.centro) irPara(estado.centro);
+  if (estado.centro && !trocou) irPara(estado.centro);
   else centralizar(PICOS.find((p) => p.id === estado.pico).praia);
   pintarQuadros();
 
@@ -133,6 +147,4 @@ export function telaMapa(tela, dados, diaPedido) {
     rolagem.scrollLeft -= e.movementX;
     rolagem.scrollTop -= e.movementY;
   });
-  ligarAtualizar(tela);
-  centralizarDia(tela);
 }

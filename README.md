@@ -6,7 +6,8 @@ Abra em <https://leandrorv.github.io/terral/> e, no celular, use "Adicionar à t
 
 ## O que faz
 - Ordena 24 picos por dia, com a melhor janela de cada um, e mostra a melhor nota de cada dia
-- Filtra por favoritos, distância, nível, trilha e região
+- Filtra por favoritos, distância, nível, trilha e região, na lista e no mapa
+- No dia de hoje, compara a hora atual com a melhor hora
 - Mostra todos os picos no mapa com a nota do dia, e abre a navegação até o acesso no Google Maps ou no Waze
 - Mostra nota, onda, vento e maré hora a hora, em até 10 dias, e explica de onde veio a nota
 - Guarda seus picos favoritos, na ordem que você quiser, no carrossel de destaques

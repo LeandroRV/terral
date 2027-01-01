@@ -1,5 +1,6 @@
-import { avaliar, faixaDaNota, rotulo, tipoDeVento } from '../nucleo/nota.js';
-import { faltaPrevisao, melhorJanela } from '../nucleo/janela.js';
+import { avaliar, faixaDaNota, rotulo, rumo, tipoDeVento } from '../nucleo/nota.js';
+import { faltaPrevisao, melhorJanela, temLuz } from '../nucleo/janela.js';
+import { sentido } from '../nucleo/mare.js';
 import { acimaDoNivel, podeDestacar } from '../nucleo/nivel.js';
 import { PICOS } from '../dados/picos.js';
 import { distancia, horarios } from '../perfil.js';
@@ -36,8 +37,17 @@ export function analisar(pico, dia, perfil) {
   };
   const janela = melhorJanela(horas, limites);
   const melhor = janela ? horas.find((h) => h.hora === janela.melhorHora) : null;
-  return { pico, horas, janela, melhor, acima: acimaDoNivel(pico, perfil), podeDestacar: podeDestacar(pico, perfil), semPrevisao: faltaPrevisao(horas, limites) };
+  const nesteMomento = dia.data === agora.data ? horas.find((h) => h.hora === agora.hora) ?? null : null;
+  return { pico, horas, janela, melhor, agora: nesteMomento, comLuz: temLuz(agora.hora, dia.nascer, dia.por), acima: acimaDoNivel(pico, perfil), podeDestacar: podeDestacar(pico, perfil), semPrevisao: faltaPrevisao(horas, limites) };
 }
+
+/** Maré na hora pedida: { altura, sentido }, ou null sem previsão. */
+export function mareNaHora(horas, hora) {
+  const mares = horas.map((h) => h.mare);
+  return mares[hora] === null ? null : { altura: metros(mares[hora]), sentido: sentido(mares, hora) };
+}
+/** "terral 16 km/h de NNO" */
+export const ventoPorExtenso = (h) => `${h.tipoVento ?? ''} ${inteiro(h.vento, ' km/h')}${h.ventoDirecao === null ? '' : ` de ${rumo(h.ventoDirecao)}`}`.trim();
 
 const PESO_DA_DISTANCIA = 0.015; // pontos por km, só para ordenar
 const ordem = (a) => (a.janela ? a.janela.nota - PESO_DA_DISTANCIA * (a.km ?? 0) : -1);

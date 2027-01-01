@@ -42,7 +42,7 @@ const linha = (valores) => (y) => {
 
 const amostra = (tipo) => `<svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><rect class="vento-${tipo}" x="1" y="1" width="12" height="12" rx="2"/></svg>`;
 
-export function linhaDoTempo(horas, { nascer, por }, janela) {
+export function linhaDoTempo(horas, { nascer, por }, janela, agora = null) {
   const notas = horas.map((h) => h.nota);
   const ondas = horas.map((h) => h.avaliacao?.altura ?? null);
   const ventos = horas.map((h) => h.vento);
@@ -68,8 +68,10 @@ export function linhaDoTempo(horas, { nascer, por }, janela) {
     ${trilha(TRILHAS.vento, 'Vento', ventos, (v) => `máx. ${Math.round(Math.max(...v))} km/h`, barras(ventos, (_, h) => `vento-${horas[h].tipoVento ?? 'sem'}`))}
     ${trilha(TRILHAS.mare, 'Maré aproximada', mares, (v) => `${metros(Math.min(...v))} a ${metros(Math.max(...v))}`, (y) => linha(mares)(y) + marcasDaMare(y))}
     ${[0, 6, 12, 18].map((h) => `<text x="${meio(h)}" y="${A - 6}" text-anchor="middle">${h}h</text>`).join('')}
+    ${agora === null ? '' : `${Object.values(TRILHAS).map((topo) => `<rect class="passou" width="${naHora(agora)}" y="${topo - 1}" height="${PLOT + 1}"/>`).join('')}
+    <path class="agora" d="M${naHora(agora)} 16V${A - 20}"/>`}
     <rect class="cursor" width="${PASSO}" y="16" height="${A - 36}" rx="3"/></svg>
-    <ul class="legenda"><li><i class="janela"></i>Melhor janela</li><li>${amostra('terral')}Terral</li><li>${amostra('lateral')}Lateral</li><li>${amostra('maral')}Maral</li></ul>`;
+    <ul class="legenda">${agora === null ? '' : '<li><i class="agora"></i>Agora</li>'}<li><i class="janela"></i>Melhor janela</li><li>${amostra('terral')}Terral</li><li>${amostra('lateral')}Lateral</li><li>${amostra('maral')}Maral</li></ul>`;
 }
 
 /** Liga o toque no desenho e as setas do teclado (pelo controle invisível) à hora escolhida. */
@@ -93,4 +95,5 @@ export function ligarLinhaDoTempo(area, mostrar) {
   svg.addEventListener('click', apontar);
   svg.addEventListener('pointermove', apontar);
   atualizar();
+  return (hora) => { controle.value = hora; atualizar(); };
 }
