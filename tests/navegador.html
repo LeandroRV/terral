@@ -12,6 +12,7 @@
   await import('./destaques.test.js');
   await import('./nivel.test.js');
   await import('./filtros.test.js');
+  await import('./mare.test.js');
   document.querySelector('#saida').append(...resultados.map(({ nome, erro }) => {
     const li = document.createElement('li');
     li.textContent = `${erro ? 'FALHOU' : 'ok'}: ${nome}${erro ? ` (${erro.message})` : ''}`;

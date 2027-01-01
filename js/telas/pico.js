@@ -1,14 +1,12 @@
 import { nomeDaFonte, picoPorId } from '../dados/picos.js';
 import { agoraEmFloripa } from '../dados/api.js';
 import { alternarFavorito, ehFavorito } from '../favoritos.js';
+import { extremos, sentido } from '../nucleo/mare.js';
 import { rotulo, rumo } from '../nucleo/nota.js';
 import { lerPerfil } from '../perfil.js';
+import { ligarLinhaDoTempo, linhaDoTempo, relogio } from './linhaDoTempo.js';
 import { ligarMapa, mapa } from './mapa.js';
-import { analisar, avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
-
-const L = 336; // largura do desenho
-const MARGEM = 24;
-const x = (hora) => MARGEM + ((L - MARGEM) * (hora + 0.5)) / 24;
+import { analisar, avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, seletorDeDias, selo } from './comum.js';
 
 export function telaPico(tela, dados, id, diaPedido, origem = '/') {
   const pico = picoPorId(id);
@@ -18,8 +16,9 @@ export function telaPico(tela, dados, id, diaPedido, origem = '/') {
     return;
   }
   const dia = dias.find((d) => d.data === diaPedido) ?? dias[0];
-  const { horas, janela, semPrevisao, acima } = analisar(pico, dia, lerPerfil());
-  const notaDoDia = (data) => analisar(pico, dias.find((d) => d.data === data), lerPerfil()).janela?.nota ?? null;
+  const perfil = lerPerfil();
+  const { horas, janela, semPrevisao, acima } = analisar(pico, dia, perfil);
+  const notaDoDia = (data) => analisar(pico, dias.find((d) => d.data === data), perfil).janela?.nota ?? null;
   const agora = agoraEmFloripa();
   const horaInicial = janela?.melhorHora ?? (dia.data === agora.data ? agora.hora : 9);
 
@@ -32,98 +31,69 @@ export function telaPico(tela, dados, id, diaPedido, origem = '/') {
       <button type="button" class="favorito" aria-pressed="false">${ESTRELA}<span>Favoritar</span></button></div>
     <p class="recado" role="status"></p>
     <p class="sub">${pico.cidade}. ${janela
-      ? `Melhor janela: <strong>${janela.inicio}h às ${janela.fim}h</strong>, nota ${decimal(janela.nota)}.`
+      ? `Melhor janela: <strong>${janela.inicio}h às ${janela.fim}h</strong> ${selo(janela.nota)}`
       : semPrevisao ? 'Sem previsão para este dia.' : 'Sem horário com luz dentro dos seus horários neste dia.'}</p>
     ${alerta(pico, acima)}
 
-    <section class="leitura" id="leitura" aria-live="polite"></section>
-    <label class="controle">Hora do dia
-      <input type="range" min="0" max="23" value="${horaInicial}" id="hora"></label>
+    <section class="horas" aria-label="Hora a hora">
+      <div class="leitura" id="leitura"></div>
+      <label class="so-leitor">Hora do dia <input type="range" min="0" max="23" value="${horaInicial}" id="hora"></label>
+      <p class="dica">Toque ou arraste no gráfico para escolher a hora.</p>
+      ${linhaDoTempo(horas, dia, janela)}
+      ${resumoDaMare(horas)}
+    </section>
 
-    <div class="graficos" id="graficos">
-      ${grafico('Nota', 10, horas.map((h) => h.nota), 'barras', { janela, casas: 0 })}
-      ${grafico('Onda na praia, em metros', null, horas.map((h) => h.avaliacao?.altura ?? null), 'linha')}
-      ${grafico('Vento, em km/h', null, horas.map((h) => h.vento), 'barras', { classes: horas.map((h) => h.tipoVento ?? 'sem-direcao'), casas: 0 })}
-      <ul class="legenda"><li class="terral">Terral</li><li class="lateral">Lateral</li><li class="maral">Maral</li></ul>
-      ${grafico('Maré aproximada, em metros', null, horas.map((h) => h.mare), 'linha')}
-    </div>
-
+    <details class="porque"><summary>Por que esta nota?</summary><div id="porque"></div></details>
     <details><summary>Ver em tabela</summary>${tabela(horas)}</details>
     ${mapa(pico)}
     ${ficha(pico)}
     ${estadoDosDados(dados)}`;
 
-  const controle = tela.querySelector('#hora');
-  const mostrar = () => {
-    const h = horas[controle.value];
-    controle.setAttribute('aria-valuetext', `${h.hora} horas`);
-    tela.querySelector('#leitura').innerHTML = leitura(pico, h);
-    for (const cursor of tela.querySelectorAll('.cursor')) {
-      cursor.setAttribute('x1', x(h.hora));
-      cursor.setAttribute('x2', x(h.hora));
-    }
-  };
-  controle.addEventListener('input', mostrar);
-  // Tocar ou passar o dedo em qualquer gráfico também escolhe a hora.
-  const apontar = (e) => {
-    const svg = e.target.closest('svg');
-    if (!svg || (e.type === 'pointermove' && e.pointerType !== 'mouse' && e.buttons === 0)) return;
-    const area = svg.getBoundingClientRect();
-    const hora = Math.floor(((((e.clientX - area.left) / area.width) * L - MARGEM) / (L - MARGEM)) * 24);
-    controle.value = Math.min(23, Math.max(0, hora));
-    mostrar();
-  };
-  tela.querySelector('#graficos').addEventListener('pointerdown', apontar);
-  tela.querySelector('#graficos').addEventListener('pointermove', apontar);
-  mostrar();
+  ligarLinhaDoTempo(tela.querySelector('.horas'), (hora) => {
+    const h = horas[hora];
+    tela.querySelector('#leitura').innerHTML = leitura(pico, h, sentido(horas.map((i) => i.mare), hora));
+    tela.querySelector('#porque').innerHTML = porque(pico, h, perfil);
+    return `${hora} horas, ${h.avaliacao ? `nota ${decimal(h.nota)}, ${rotulo(h.nota)}, onda de ${metros(h.avaliacao.altura)}, vento ${h.avaliacao.vento}` : 'sem previsão'}`;
+  });
   ligarAtualizar(tela);
   centralizarDia(tela);
   ligarFavorito(tela, pico);
   ligarMapa(tela);
 }
 
-function leitura(pico, h) {
-  if (!h.avaliacao) return `${carta(pico, h, 96)}<div><h2>${h.hora}h: sem previsão</h2></div>`;
+function leitura(pico, h, mare) {
   const a = h.avaliacao;
-  return `${carta(pico, h, 96)}
-    <div><h2>${h.hora}h: ${rotulo(a.valor)}, ${decimal(a.valor)}</h2>
-      <p>${metros(a.altura)} na praia (${metros(h.altura)} em mar aberto), ${inteiro(a.periodo, ' s')}, ondulação de ${rumo(h.direcao)}</p>
-      <p>Vento ${a.vento} de ${rumo(h.ventoDirecao)}, ${inteiro(h.vento, ' km/h')}, rajadas de ${inteiro(h.rajada, ' km/h')}</p>
-      <p>Água a ${inteiro(h.agua, ' °C')}</p></div>`;
+  if (!a) return `${carta(pico, h, 64)}<div><h2>${h.hora}h: sem previsão</h2></div>`;
+  return `${carta(pico, h, 64)}
+    <div><h2>${h.hora}h ${selo(a.valor)} ${rotulo(a.valor)}</h2>
+      <p>Onda de <strong>${metros(a.altura)}</strong>, ${inteiro(a.periodo, ' s')}, de ${rumo(h.direcao)}</p>
+      <p>Vento <strong>${a.vento}</strong> de ${rumo(h.ventoDirecao)}, ${inteiro(h.vento, ' km/h')}</p>
+      <p class="dica">Rajadas ${inteiro(h.rajada)}${mare ? ` · maré ${mare}` : ''} · água ${inteiro(h.agua, ' °C')}</p></div>`;
 }
 
-function grafico(titulo, maximo, valores, tipo, { classes = [], janela = null, casas = 1 } = {}) {
-  const A = 76;
-  const base = A - 6;
-  const topo = 8;
-  const validos = valores.filter((v) => v !== null);
-  if (validos.length === 0) return `<figure><figcaption>${titulo}</figcaption><p>Sem previsão para este dia.</p></figure>`;
-  const min = Math.min(0, ...validos);
-  const max = maximo ?? Math.max(...validos, min + 0.1);
-  const y = (v) => base - ((v - min) / (max - min)) * (base - topo);
-  const texto = (v) => v.toFixed(casas).replace('.', ',');
+function resumoDaMare(horas) {
+  const pontos = extremos(horas.map((h) => h.mare));
+  const lista = (tipo) => pontos.filter((p) => p.tipo === tipo).map((p) => relogio(p.hora)).join(' e ');
+  const partes = [['Cheia', lista('cheia')], ['seca', lista('seca')]].filter(([, l]) => l).map(([t, l]) => `${t} perto de ${l}`);
+  return partes.length === 0 ? '' : `<p class="dica">Maré: ${partes.join(', ').replace(/^./, (l) => l.toLowerCase())}.</p>`;
+}
 
-  let marcas;
-  if (tipo === 'barras') {
-    marcas = valores.map((v, h) => (v === null ? '' :
-      `<rect class="barra ${classes[h] ?? ''} ${janela && h >= janela.inicio && h < janela.fim ? 'na-janela' : ''}" x="${x(h) - 5}" width="10" rx="2" y="${y(v)}" height="${Math.max(1, base - y(v))}"/>`)).join('');
-  } else {
-    let caneta = 'M';
-    const d = valores.map((v, h) => {
-      if (v === null) { caneta = 'M'; return ''; }
-      const trecho = `${caneta}${x(h).toFixed(1)} ${y(v).toFixed(1)}`;
-      caneta = 'L';
-      return trecho;
-    }).join('');
-    marcas = `<path class="linha" d="${d}"/>`;
-  }
-  const eixo = [0, 6, 12, 18].map((h) => `<text x="${x(h)}" y="${A + 8}" text-anchor="middle">${h}h</text>`).join('');
-  return `<figure><figcaption>${titulo}</figcaption>
-    <svg viewBox="0 0 ${L} ${A + 12}" aria-hidden="true">
-      <line class="base" x1="${MARGEM}" x2="${L}" y1="${base}" y2="${base}"/>
-      <text x="${MARGEM - 5}" y="${topo + 4}" text-anchor="end">${texto(max)}</text>
-      <text x="${MARGEM - 5}" y="${base}" text-anchor="end">${texto(min)}</text>
-      ${marcas}${eixo}<line class="cursor" y1="${topo - 4}" y2="${base}"/></svg></figure>`;
+const LIMITES = { tamanho: 'O tamanho do mar', vento: 'O vento', periodo: 'O período curto' };
+
+/** As partes da nota na hora escolhida, da que mais pesa para a que menos pesa. */
+function porque(pico, h, perfil) {
+  const a = h.avaliacao;
+  if (!a) return '<p>Sem previsão para esta hora.</p>';
+  const linhas = [
+    ['tamanho', 'Tamanho', `${metros(a.altura)} na praia (${metros(h.altura)} no mar aberto); você gosta de ${decimal(perfil.min)} a ${metros(perfil.max)}`],
+    ['vento', 'Vento', `${a.vento}, ${inteiro(h.vento, ' km/h')}`],
+    ['periodo', 'Período', `${inteiro(a.periodo, ' s')}; a partir de 9 s é longo`],
+    ['direcao', 'Direção', `de ${rumo(h.direcao)}; ideal: ${pico.ondas ?? rumo(pico.swell)}`],
+    ['mare', 'Maré', `melhor na ${pico.mare}`],
+  ].filter(([id]) => a.partes[id] !== undefined);
+  return `<ul class="partes">${linhas.map(([id, nome, texto]) => `<li><span><strong>${nome}</strong> ${texto}</span>
+      <span class="parte-nota">${decimal(a.partes[id] * 10)}</span><i style="--parte:${a.partes[id].toFixed(2)}"></i></li>`).join('')}</ul>
+    ${a.limite ? `<p>${LIMITES[a.limite]} segurou a nota em ${decimal(a.valor)}, mesmo com o resto melhor.</p>` : ''}`;
 }
 
 const tabela = (horas) => `<div class="rolagem"><table>
@@ -145,7 +115,7 @@ function alerta(pico, acima) {
 }
 
 const ficha = (pico) => `<section class="ficha"><h2>Ficha do pico</h2>
-  ${pico.confirmado ? '' : '<p class="a-confirmar">Ficha a confirmar</p>'}
+  ${pico.confirmado ? '' : '<p class="a-confirmar">Ficha estimada: estes valores ainda não foram confirmados, então a nota é menos segura.</p>'}
   <dl><dt>Ondulação ideal</dt><dd>${pico.ondas ?? rumo(pico.swell)}</dd>
     <dt>Vento ideal</dt><dd>${pico.ventos ?? rumo(pico.terral)}</dd>
     <dt>Maré</dt><dd>${pico.mare ? `Melhor na ${pico.mare}` : 'Sem preferência conhecida'}</dd>

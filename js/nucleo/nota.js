@@ -50,7 +50,7 @@ function notaDoTamanho(altura, { min, max }) {
 }
 
 /**
- * @returns {null | {valor, altura, periodo, vento, motivos}} null quando falta dado
+ * @returns {null | {valor, altura, periodo, vento, partes, limite, motivos}} null quando falta dado
  */
 export function avaliar(hora, pico, perfil) {
   const obrigatorios = [hora.altura, hora.direcao, hora.periodo, hora.vento, hora.ventoDirecao];
@@ -78,10 +78,14 @@ export function avaliar(hora, pico, perfil) {
     pesos += PESOS[chave];
   }
   // Mar fora do tamanho, vento ruim ou período curto limitam a nota, mesmo com o resto bom.
-  const teto = Math.min(1 + 9 * partes.tamanho, 3 + 7 * partes.vento, 4.5 + 5.5 * partes.periodo);
-  const valor = Math.round(limitar(Math.min((10 * soma) / pesos, teto), 0, 10) * 10) / 10;
+  const media = (10 * soma) / pesos;
+  const [quem, teto] = [
+    ['tamanho', 1 + 9 * partes.tamanho], ['vento', 3 + 7 * partes.vento], ['periodo', 4.5 + 5.5 * partes.periodo],
+  ].reduce((m, t) => (t[1] < m[1] ? t : m));
+  const valor = Math.round(limitar(Math.min(media, teto), 0, 10) * 10) / 10;
 
-  return { valor, altura, periodo, vento: tipo, motivos: explicar(hora, pico, perfil, altura, periodo, tipo, partes) };
+  // limite: a parte que segurou a nota abaixo da média das outras, ou null
+  return { valor, altura, periodo, vento: tipo, partes, limite: teto < media ? quem : null, motivos: explicar(hora, pico, perfil, altura, periodo, tipo, partes) };
 }
 
 function explicar(hora, pico, perfil, altura, periodo, tipo, partes) {
