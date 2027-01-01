@@ -9,7 +9,7 @@
   --terra: #d9b36a;
   --acento: #0b6f80;
   --terral: #0b7f8f;
-  --lateral: #8a9ba0;
+  --lateral: #5f747a;
   --maral: #cf5a1c;
   --parafina: #ffd23f;
 }
@@ -43,7 +43,7 @@ h2 { font-size: 1.15rem; line-height: 1.2; font-weight: 700; margin: 2rem 0 .25r
 p { margin: .35rem 0; }
 
 .topo { display: flex; justify-content: space-between; align-items: center; padding: calc(.6rem + env(safe-area-inset-top)) 0 .4rem; }
-.topo a { color: inherit; text-decoration: none; padding: .6rem 0; }
+.topo a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; color: inherit; text-decoration: none; }
 .topo nav a { margin-left: 1.25rem; color: var(--tinta-2); }
 .topo nav a[aria-current] { color: var(--tinta); font-weight: 700; }
 .marca { font-weight: 800; font-size: 1.25rem; letter-spacing: -.03em; }
@@ -77,9 +77,9 @@ p { margin: .35rem 0; }
 .carta-onda path, .carta-vento path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .carta-onda path { stroke: var(--acento); }
 .carta-vento path { stroke: var(--tinta); stroke-width: 5; }
-.destaque .carta-mar { fill: #17697a; }
+.destaque .carta-mar { fill: #bfe0e3; }
 .destaque .carta-terra { fill: #d9b36a; }
-.destaque .carta-onda path { stroke: #bfeaf0; }
+.destaque .carta-onda path { stroke: #0b6f80; }
 .destaque .carta-vento path { stroke: #06232b; }
 
 .sub { color: var(--tinta-2); margin-bottom: 1rem; }
@@ -88,7 +88,7 @@ p { margin: .35rem 0; }
 .leitura h2 { margin: 0; }
 .leitura p { font-size: .9375rem; }
 .controle { display: block; font-size: .875rem; color: var(--tinta-2); }
-.controle input { display: block; width: 100%; height: 2.5rem; margin: 0; accent-color: var(--acento); }
+.controle input { display: block; width: 100%; height: 2.75rem; margin: 0; accent-color: var(--acento); }
 
 figure { margin: 1rem 0 0; }
 figcaption { font-size: .9375rem; font-weight: 600; }
@@ -107,7 +107,7 @@ figure text { font-size: 9px; fill: var(--tinta-2); }
 .legenda .maral::before { background: var(--maral); }
 
 details { margin-top: 1.25rem; }
-summary { padding: .6rem 0; cursor: pointer; font-weight: 600; }
+summary { padding: .7rem 0; cursor: pointer; font-weight: 600; }
 .rolagem { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .875rem; white-space: nowrap; }
 th, td { padding: .35rem .5rem .35rem 0; text-align: left; border-bottom: 1px solid var(--traco); }
@@ -119,15 +119,14 @@ th, td { padding: .35rem .5rem .35rem 0; text-align: left; border-bottom: 1px so
 .perfil > label { display: grid; gap: .35rem; font-weight: 600; }
 fieldset { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: 0; border: 0; }
 legend { padding: 0 0 .35rem; font-weight: 600; }
-input[type=number], select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--tinta-2); border-radius: .5rem; padding: .6rem; }
+input[type=number], select { font: inherit; color: inherit; background: transparent; border: 1px solid var(--tinta-2); border-radius: .5rem; padding: .6rem; min-height: 2.75rem; }
 select option { color: var(--tinta); background: var(--fundo); }
 input[type=number] { width: 5rem; }
 button { font: inherit; font-weight: 700; justify-self: start; padding: .75rem 1.25rem; border: 0; border-radius: .6rem; background: var(--mar); color: #fff; cursor: pointer; }
-button.ligacao { padding: .5rem; background: none; color: var(--acento); text-decoration: underline; font-weight: 400; }
+button.ligacao { min-height: 2.75rem; padding: .5rem; background: none; color: var(--acento); text-decoration: underline; font-weight: 400; }
 
 .aviso { padding: 2rem 0; }
 .estado { margin-top: 2rem; font-size: .875rem; color: var(--tinta-2); }
-.estado.antiga { color: var(--tinta); font-weight: 600; }
 .rodape { margin-top: 1rem; padding: 1rem 0 2rem; border-top: 1px solid var(--traco); font-size: .8125rem; color: var(--tinta-2); }
 
 .carrossel { display: flex; gap: .75rem; margin: 0 -1rem; padding: 0 1rem; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 1rem; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -135,7 +134,7 @@ button.ligacao { padding: .5rem; background: none; color: var(--acento); text-de
 .carrossel.unico li { flex-basis: 100%; }
 .carrossel .destaque { height: 100%; }
 .pontos { display: flex; justify-content: center; }
-.pontos button { padding: 1rem .5rem; background: none; border-radius: .25rem; }
+.pontos button { display: grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; padding: 0; background: none; border-radius: .25rem; }
 .pontos button::before { content: ""; display: block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--tinta-2); opacity: .45; }
 .pontos button[aria-current]::before { width: 1.25rem; border-radius: .25rem; background: var(--acento); opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .carrossel { scroll-behavior: smooth; } }
@@ -157,3 +156,16 @@ button.ligacao { padding: .5rem; background: none; color: var(--acento); text-de
 .como-chegar { font-weight: 600; }
 .navegar { display: flex; flex-wrap: wrap; gap: .5rem; }
 .navegar a { padding: .75rem 1rem; border-radius: .6rem; background: var(--mar); color: #fff; font-weight: 700; text-decoration: none; }
+
+.sem-conexao { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: .25rem 0 .5rem; padding: .6rem .6rem .6rem 1rem; border-radius: .75rem; background: var(--parafina); color: #1d2a10; }
+.sem-conexao p { margin: 0; line-height: 1.3; }
+.sem-conexao button { flex: none; background: #1d2a10; }
+.tendencia { margin: 0 0 1rem; padding-left: .75rem; border-left: 3px dashed var(--tinta-2); color: var(--tinta-2); font-size: .9375rem; }
+.voltar { display: inline-flex; align-items: center; gap: .25rem; min-height: 2.75rem; margin-left: -.35rem; padding-right: .75rem; font-weight: 600; text-decoration: none; }
+.voltar path { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.alerta { margin: 0 0 1rem; padding: .7rem 1rem; list-style: none; border-radius: .75rem; background: color-mix(in srgb, var(--terra) 28%, var(--fundo)); font-size: .9375rem; }
+.alerta li + li { margin-top: .25rem; }
+.alerta.forte { border: 2px solid var(--maral); }
+.acima { font-weight: 700; }
+.ranking span .acima { color: var(--tinta); }
+.destaque .acima { grid-column: 1 / -1; justify-self: start; margin: 0; padding: .1rem .55rem; border: 1.5px solid currentColor; border-radius: .35rem; font-size: .875rem; }

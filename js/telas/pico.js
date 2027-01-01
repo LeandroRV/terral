@@ -4,13 +4,13 @@ import { alternarFavorito, ehFavorito } from '../favoritos.js';
 import { rotulo, rumo } from '../nucleo/nota.js';
 import { lerPerfil } from '../perfil.js';
 import { ligarMapa, mapa } from './mapa.js';
-import { analisar, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
+import { analisar, avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
 
 const L = 336; // largura do desenho
 const MARGEM = 24;
 const x = (hora) => MARGEM + ((L - MARGEM) * (hora + 0.5)) / 24;
 
-export function telaPico(tela, dados, id, diaPedido) {
+export function telaPico(tela, dados, id, diaPedido, origem = '/') {
   const pico = picoPorId(id);
   const dias = pico ? diasValidos(dados.picos[id].dias) : [];
   if (dias.length === 0) {
@@ -18,18 +18,22 @@ export function telaPico(tela, dados, id, diaPedido) {
     return;
   }
   const dia = dias.find((d) => d.data === diaPedido) ?? dias[0];
-  const { horas, janela, semPrevisao } = analisar(pico, dia, lerPerfil());
+  const { horas, janela, semPrevisao, acima } = analisar(pico, dia, lerPerfil());
   const agora = agoraEmFloripa();
   const horaInicial = janela?.melhorHora ?? (dia.data === agora.data ? agora.hora : 9);
 
   tela.innerHTML = `
+    <a class="voltar" href="#${origem}?dia=${dia.data}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
+    ${avisoDeConexao(dados)}
     ${seletorDeDias(dias, dia.data, `/pico/${id}`)}
+    ${avisoDeTendencia(dia.data)}
     <div class="titulo"><h1>${pico.nome}</h1>
       <button type="button" class="favorito" aria-pressed="false">${ESTRELA}<span>Favoritar</span></button></div>
     <p class="recado" role="status"></p>
     <p class="sub">${pico.cidade}. ${janela
       ? `Melhor janela: <strong>${janela.inicio}h às ${janela.fim}h</strong>, nota ${decimal(janela.nota)}.`
       : semPrevisao ? 'Sem previsão para este dia.' : 'Sem horário com luz dentro dos seus horários neste dia.'}</p>
+    ${alerta(pico, acima)}
 
     <section class="leitura" id="leitura" aria-live="polite"></section>
     <label class="controle">Hora do dia
@@ -129,14 +133,22 @@ const tabela = (horas) => `<div class="rolagem"><table>
 
 const maiuscula = (t) => t[0].toUpperCase() + t.slice(1);
 
+/** O que pesa na decisão de entrar na água, antes dos gráficos. */
+function alerta(pico, acima) {
+  const itens = [
+    acima ? `<strong>Acima do seu nível.</strong> Pico ${pico.nivel}.` : pico.nivel ? `Nível: ${pico.nivel}.` : '',
+    pico.perigos ? `<strong>Cuidado:</strong> ${pico.perigos[0].toLowerCase()}${pico.perigos.slice(1)}.` : '',
+    pico.trilha ? `Acesso a pé, por ${pico.trilha === 'longa' ? 'trilha longa' : 'caminho curto'}.` : '',
+  ].filter(Boolean);
+  return itens.length === 0 ? '' : `<ul class="alerta ${acima ? 'forte' : ''}">${itens.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+}
+
 const ficha = (pico) => `<section class="ficha"><h2>Ficha do pico</h2>
   ${pico.confirmado ? '' : '<p class="a-confirmar">Ficha a confirmar</p>'}
   <dl><dt>Ondulação ideal</dt><dd>${pico.ondas ?? rumo(pico.swell)}</dd>
     <dt>Vento ideal</dt><dd>${pico.ventos ?? rumo(pico.terral)}</dd>
     <dt>Maré</dt><dd>${pico.mare ? `Melhor na ${pico.mare}` : 'Sem preferência conhecida'}</dd>
-    ${pico.nivel ? `<dt>Nível</dt><dd>${maiuscula(pico.nivel)}</dd>` : ''}
-    ${pico.frequencia ? `<dt>Ondas</dt><dd>${maiuscula(pico.frequencia)}</dd>` : ''}
-    ${pico.perigos ? `<dt>Cuidado</dt><dd>${pico.perigos}</dd>` : ''}</dl>
+    ${pico.frequencia ? `<dt>Ondas</dt><dd>${maiuscula(pico.frequencia)}</dd>` : ''}</dl>
   ${pico.nota ? `<p>${pico.nota}</p>` : ''}
   ${pico.fonte ? `<p><a href="${pico.fonte}" rel="noreferrer">Fonte: ${nomeDaFonte(pico.fonte)}</a></p>` : ''}</section>`;
 

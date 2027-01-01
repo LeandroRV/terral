@@ -8,6 +8,11 @@ let ultimaRota = null;
 let rotaDesenhada = null;
 let desenhado = null;
 let ultimoPedido = 0;
+// Onde a pessoa estava em cada tela, para o "Voltar" cair no mesmo lugar.
+const rolagens = new Map();
+let origem = '/';
+history.scrollRestoration = 'manual';
+addEventListener('scroll', () => { if (rotaDesenhada) rolagens.set(rotaDesenhada, scrollY); }, { passive: true });
 
 // O que faz a tela mudar sozinha: dados novos ou a virada da hora.
 const versao = ({ em, antiga }) => [em, antiga, ...Object.values(agoraEmFloripa())].join();
@@ -19,8 +24,11 @@ async function abrir({ forcar = false } = {}) {
   const pedido = ++ultimoPedido;
 
   for (const link of document.querySelectorAll('.topo nav a')) {
-    if (link.getAttribute('href') === `#${caminho}`) link.setAttribute('aria-current', 'page');
+    const { rota } = link.dataset;
+    if (rota === caminho) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
+    // Trocar de tela não perde o dia que a pessoa estava vendo.
+    if (rota !== '/perfil' && caminho !== '/perfil') link.href = `#${rota}${parametros.get('dia') ? `?dia=${parametros.get('dia')}` : ''}`;
   }
 
   if (caminho === '/perfil') {
@@ -34,7 +42,7 @@ async function abrir({ forcar = false } = {}) {
         return;
       }
       desenhado = versao(dados);
-      if (caminho.startsWith('/pico/')) telaPico(tela, dados, caminho.slice(6), parametros.get('dia'));
+      if (caminho.startsWith('/pico/')) telaPico(tela, dados, caminho.slice(6), parametros.get('dia'), origem);
       else telaHoje(tela, dados, parametros.get('dia'));
     } catch (erro) {
       if (pedido !== ultimoPedido) return;
@@ -46,9 +54,11 @@ async function abrir({ forcar = false } = {}) {
     }
   }
   const mudouDeTela = rotaDesenhada !== null && rotaDesenhada !== caminho;
+  const voltou = rotaDesenhada?.startsWith('/pico/') && !caminho.startsWith('/pico/') && caminho !== '/perfil';
   rotaDesenhada = caminho;
+  if (caminho !== '/perfil' && !caminho.startsWith('/pico/')) origem = caminho;
   if (mudouDeTela) {
-    scrollTo(0, 0);
+    scrollTo(0, voltou ? rolagens.get(caminho) ?? 0 : 0);
     tela.focus({ preventScroll: true });
   }
 }

@@ -3,7 +3,7 @@ import { lerFavoritos } from '../favoritos.js';
 import { montarDestaques, NOTA_QUE_VALE } from '../nucleo/destaques.js';
 import { rotulo } from '../nucleo/nota.js';
 import { distancia, lerPerfil } from '../perfil.js';
-import { analisar, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
+import { analisar, avisoDeConexao, avisoDeTendencia, carta, centralizarDia, decimal, diasValidos, ESTRELA, estadoDosDados, inteiro, ligarAtualizar, metros, nomeDoDia, seletorDeDias } from './comum.js';
 
 const PESO_DA_DISTANCIA = 0.015; // pontos por km, só para ordenar
 
@@ -16,7 +16,7 @@ export function telaHoje(tela, dados, diaPedido) {
   const favoritos = lerFavoritos();
   const dias = diasValidos(dados.picos[PICOS[0].id].dias);
   if (dias.length === 0) {
-    tela.innerHTML = `<section class="aviso"><h1>Previsão vencida</h1><p>Conecte à internet para buscar uma nova.</p></section>${estadoDosDados(dados)}`;
+    tela.innerHTML = `<section class="aviso"><h1>Previsão vencida</h1><p>Conecte à internet para buscar uma nova.</p></section>${avisoDeConexao(dados)}${estadoDosDados(dados)}`;
     ligarAtualizar(tela);
     return;
   }
@@ -42,7 +42,9 @@ export function telaHoje(tela, dados, diaPedido) {
     </ol></section>`;
 
   tela.innerHTML = `
+    ${avisoDeConexao(dados)}
     ${seletorDeDias(dias, data, '/')}
+    ${avisoDeTendencia(data)}
     ${carrossel(montarDestaques(analises, favoritos), data, analises.some((a) => a.semPrevisao))}
     ${grupo('Florianópolis', 'floripa')}
     ${grupo('Região metropolitana', 'metropolitana')}
@@ -61,7 +63,7 @@ function carrossel(destaques, data, semPrevisao) {
     return `<section class="destaque vazio"><h1>${nomeDoDia(data)}: sem horário para surfar</h1>
       <p>Não há mais horas com luz dentro dos seus horários. Veja outro dia ou <a href="#/perfil">mude seus horários</a>.</p></section>`;
   }
-  const cartoes = destaques.map((d) => `<li>${destaque(d, data)}</li>`).join('');
+  const cartoes = destaques.map((d, i) => `<li>${destaque(d, data, i === 0)}</li>`).join('');
   if (destaques.length === 1) return `<ul class="carrossel unico" aria-label="Destaque">${cartoes}</ul>`;
   return `<section aria-label="Destaques">
     <ul class="carrossel">${cartoes}</ul>
@@ -70,8 +72,8 @@ function carrossel(destaques, data, semPrevisao) {
   </section>`;
 }
 
-function destaque({ analise: { pico, janela, melhor, semPrevisao }, melhorDoDia, favorito }, data) {
-  const titulo = melhorDoDia ? 'h1' : 'h2';
+function destaque({ analise: { pico, janela, melhor, semPrevisao, acima }, melhorDoDia, favorito }, data, primeiro) {
+  const titulo = primeiro ? 'h1' : 'h2';
   const vale = !melhorDoDia || janela.nota >= NOTA_QUE_VALE;
   const nomes = [favorito ? 'favorito' : '', melhorDoDia && vale ? 'melhor do dia' : ''].filter(Boolean).join(' e ');
   const papel = nomes && `${favorito ? `${ESTRELA} ` : ''}${nomes[0].toUpperCase()}${nomes.slice(1)}`;
@@ -87,6 +89,7 @@ function destaque({ analise: { pico, janela, melhor, semPrevisao }, melhorDoDia,
       </div>
       <div class="destaque-lado">${carta(pico, melhor, 88)}
         ${janela ? `<p><strong>${decimal(janela.nota)}</strong> ${rotulo(janela.nota)}</p>` : ''}</div>
+      ${acima ? '<p class="acima">Acima do seu nível</p>' : ''}
       <p class="motivos">${texto}${pico.confirmado ? '' : ' <em>Ficha a confirmar.</em>'}</p>
     </a>`;
 }
@@ -106,7 +109,7 @@ function ligarCarrossel(tela) {
   }, { passive: true });
 }
 
-function linha({ pico, janela, melhor, km, semPrevisao }, data, favorito) {
+function linha({ pico, janela, melhor, km, semPrevisao, acima }, data, favorito) {
   const detalhe = janela
     ? `${metros(melhor.avaliacao.altura)}, ${inteiro(melhor.avaliacao.periodo, ' s')}, vento ${melhor.avaliacao.vento} de ${inteiro(melhor.vento, ' km/h')}`
     : semJanela(semPrevisao);
@@ -114,6 +117,7 @@ function linha({ pico, janela, melhor, km, semPrevisao }, data, favorito) {
     ${carta(pico, melhor, 52)}
     <span class="ranking-nome"><strong>${pico.nome}${favorito ? ` ${ESTRELA}<span class="so-leitor">, favorito</span>` : ''}</strong>
       <span>${detalhe}</span>
+      ${acima ? '<span class="acima">Acima do seu nível</span>' : ''}
       ${km === null ? '' : `<span>${km} km em linha reta</span>`}
       ${pico.confirmado ? '' : '<span class="a-confirmar">Ficha a confirmar</span>'}</span>
     <span class="ranking-nota"><strong>${janela ? decimal(janela.nota) : '–'}</strong>
