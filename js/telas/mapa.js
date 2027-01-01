@@ -21,8 +21,8 @@ export const mapa = (pico) => `<section class="mapa"><h2>Como chegar</h2>
       ? `<iframe title="Mapa de ${pico.nome}" src="${enderecoDoMapa(pico.praia)}" loading="lazy"></iframe>
     <button type="button" class="ampliar" aria-label="Ampliar mapa" aria-pressed="false">${AMPLIAR}</button>`
       : '<p>Sem internet, o mapa não carrega.</p>'}
-    <p class="navegar"><a class="principal" href="${noGoogleMaps(pico.acesso)}" target="_blank" rel="noopener noreferrer">Ir para a praia <small>Google Maps</small></a>
-      <a href="${noWaze(pico.acesso)}" target="_blank" rel="noopener noreferrer">Waze</a></p>
+    <p class="navegar"><a href="${noGoogleMaps(pico.acesso)}" target="_blank" rel="noopener noreferrer">Ir para a praia <small>Google Maps</small></a>
+      <a href="${noWaze(pico.acesso)}" target="_blank" rel="noopener noreferrer">Ir para a praia <small>Waze</small></a></p>
   </div>
   <p>O marcador mostra a praia. A navegação leva ao ponto de acesso.</p>
   ${pico.endereco ? `<p>Acesso: ${pico.endereco}</p>` : ''}
