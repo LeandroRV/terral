@@ -103,10 +103,7 @@ function explicar(hora, pico, perfil, altura, periodo, tipo, partes) {
   return motivos;
 }
 
-export function rotulo(valor) {
-  if (valor === null || valor === undefined) return 'Sem previsão';
-  if (valor < 3) return 'Não vale';
-  if (valor < 5) return 'Fraco';
-  if (valor < 7) return 'Dá para surfar';
-  return valor < 8.5 ? 'Bom' : 'Muito bom';
-}
+const ROTULOS = ['Não vale', 'Fraco', 'Dá para surfar', 'Bom', 'Muito bom'];
+/** De 0 (não vale) a 4 (muito bom). O rótulo e a cor do selo saem daqui. */
+export const faixaDaNota = (valor) => [3, 5, 7, 8.5].filter((corte) => valor >= corte).length;
+export const rotulo = (valor) => (valor === null || valor === undefined ? 'Sem previsão' : ROTULOS[faixaDaNota(valor)]);

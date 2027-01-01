@@ -1,4 +1,4 @@
-import { avaliar, tipoDeVento } from '../nucleo/nota.js';
+import { avaliar, faixaDaNota, rotulo, tipoDeVento } from '../nucleo/nota.js';
 import { faltaPrevisao, melhorJanela } from '../nucleo/janela.js';
 import { acimaDoNivel, podeDestacar } from '../nucleo/nivel.js';
 import { horarios } from '../perfil.js';
@@ -38,9 +38,16 @@ export function analisar(pico, dia, perfil) {
   return { pico, horas, janela, melhor, acima: acimaDoNivel(pico, perfil), podeDestacar: podeDestacar(pico, perfil), semPrevisao: faltaPrevisao(horas, limites) };
 }
 
-export const seletorDeDias = (dias, escolhido, base) => `
+export const selo = (nota) => `<span class="selo ${nota === null ? '' : `f${faixaDaNota(nota)}`}">${decimal(nota)}</span>`;
+
+/** @param notaDoDia (data) => melhor nota do dia, ou null */
+export const seletorDeDias = (dias, escolhido, base, notaDoDia) => `
   <nav class="dias" aria-label="Dia da previsão">
-    ${dias.map((d) => `<a href="#${base}?dia=${d.data}" ${d.data === escolhido ? 'aria-current="date"' : ''}>${nomeDoDia(d.data, true)}</a>`).join('')}
+    ${dias.map((d) => {
+    const nota = notaDoDia(d.data);
+    return `<a href="#${base}?dia=${d.data}" class="${ehTendencia(d.data) ? 'longe' : ''}" ${d.data === escolhido ? 'aria-current="date"' : ''}>${nomeDoDia(d.data, true)}
+      ${selo(nota)}<span class="so-leitor">${nota === null ? 'sem nota' : rotulo(nota)}</span></a>`;
+  }).join('')}
   </nav>`;
 
 const DIAS_CONFIAVEIS = 5;

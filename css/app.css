@@ -30,7 +30,7 @@
 }
 * { box-sizing: border-box; }
 body {
-  margin: 0 auto; max-width: 42rem; padding: 0 1rem env(safe-area-inset-bottom);
+  margin: 0 auto; max-width: 42rem; padding: 0 1rem calc(4.5rem + env(safe-area-inset-bottom));
   background: var(--fundo); color: var(--tinta);
   font: 400 1rem/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-variant-numeric: tabular-nums;
@@ -44,12 +44,10 @@ p { margin: .35rem 0; }
 
 .topo { display: flex; justify-content: space-between; align-items: center; padding: calc(.6rem + env(safe-area-inset-top)) 0 .4rem; }
 .topo a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; justify-content: center; color: inherit; text-decoration: none; }
-.topo nav a { margin-left: 1.25rem; color: var(--tinta-2); }
-.topo nav a[aria-current] { color: var(--tinta); font-weight: 700; }
 .marca { font-weight: 800; font-size: 1.25rem; letter-spacing: -.03em; }
 
 .dias { display: flex; overflow-x: auto; margin: 0 -1rem 1rem; padding: 0 1rem; scrollbar-width: none; }
-.dias a { flex: none; padding: .7rem .75rem; color: var(--tinta-2); text-decoration: none; border-bottom: 3px solid transparent; }
+.dias a { flex: none; display: grid; justify-items: center; gap: .3rem; min-width: 4.1rem; padding: .5rem .5rem .6rem; color: var(--tinta-2); text-decoration: none; border-bottom: 3px solid transparent; }
 .dias a[aria-current] { color: var(--tinta); font-weight: 700; border-color: var(--parafina); }
 
 .destaque { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: .75rem 1rem; padding: 1.25rem; border-radius: 1.25rem; background: var(--mar); color: #fff; text-decoration: none; }
@@ -65,10 +63,9 @@ p { margin: .35rem 0; }
 
 .ranking { list-style: none; margin: 0; padding: 0; }
 .ranking li + li { border-top: 1px solid var(--traco); }
-.ranking a { display: grid; grid-template-columns: auto 1fr auto; gap: .85rem; align-items: center; padding: .75rem 0; color: inherit; text-decoration: none; }
-.ranking span span { display: block; color: var(--tinta-2); font-size: .875rem; }
+.ranking a { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: center; padding: .6rem 0; color: inherit; text-decoration: none; }
+.ranking span span:not(.selo) { display: block; color: var(--tinta-2); font-size: .875rem; }
 .ranking-nota { text-align: right; }
-.ranking-nota strong { font-size: 1.4rem; line-height: 1.1; }
 .a-confirmar { font-style: italic; color: var(--tinta-2); }
 
 .carta { display: block; flex: none; margin: 0 auto; }
@@ -146,7 +143,7 @@ button.ligacao { min-height: 2.75rem; padding: .5rem; background: none; color: v
 .favorito[aria-pressed=true] { border-color: var(--parafina); background: var(--parafina); color: #1d2a10; }
 .favorito[aria-pressed=true] .estrela { fill: currentColor; }
 .recado:empty { display: none; }
-.ranking .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ranking span .so-leitor, .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .mapa { margin-top: 1.5rem; }
 .mapa-quadro { display: grid; gap: .5rem; margin: .5rem 0; }
@@ -167,5 +164,35 @@ button.ligacao { min-height: 2.75rem; padding: .5rem; background: none; color: v
 .alerta li + li { margin-top: .25rem; }
 .alerta.forte { border: 2px solid var(--maral); }
 .acima { font-weight: 700; }
-.ranking span .acima { color: var(--tinta); }
+.ranking span span.acima:not(.selo) { color: var(--tinta); }
 .destaque .acima { grid-column: 1 / -1; justify-self: start; margin: 0; padding: .1rem .55rem; border: 1.5px solid currentColor; border-radius: .35rem; font-size: .875rem; }
+
+.selo { display: inline-block; min-width: 2.6rem; padding: .05rem .4rem; border-radius: .4rem; background: var(--traco); color: var(--tinta); font-weight: 800; text-align: center; }
+.selo.f0 { background: #dbe3e5; color: #3b5057; }
+.selo.f1 { background: #e6cf9a; color: #43320c; }
+.selo.f2 { background: #a5d6dc; color: #073a44; }
+.selo.f3 { background: #0a7382; color: #fff; }
+.selo.f4 { background: #ffd23f; color: #1d2a10; }
+.ranking-nota .selo { font-size: 1.15rem; min-width: 3.1rem; }
+.dias .selo { font-size: .8125rem; }
+.dias .longe .selo { outline: 1.5px dashed var(--tinta-2); outline-offset: 2px; }
+.estimada { vertical-align: -.15em; fill: none; stroke: var(--tinta-2); stroke-width: 2; stroke-linecap: round; }
+.nota-de-rodape { margin-top: 1rem; font-size: .875rem; color: var(--tinta-2); }
+
+.chips { display: flex; gap: .5rem; margin: 0 -1rem 1rem; padding: 3px 1rem; overflow-x: auto; scrollbar-width: none; }
+.chips > * { flex: none; display: flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border: 1.5px solid var(--traco); border-radius: 2rem; background: none; color: var(--tinta); font-size: .9375rem; font-weight: 600; text-decoration: none; }
+.chips [aria-pressed=true] { border-color: var(--mar); background: var(--mar); color: #fff; }
+
+.barra-de-telas { position: fixed; z-index: 5; inset: auto 0 0; display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid var(--traco); background: var(--fundo); }
+.barra-de-telas a { flex: 0 1 9rem; display: grid; justify-items: center; align-content: center; gap: .1rem; min-height: 3.75rem; color: var(--tinta-2); font-size: .8125rem; font-weight: 600; text-decoration: none; }
+.barra-de-telas svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.barra-de-telas a[aria-current] { color: var(--acento); box-shadow: inset 0 3px var(--parafina); }
+
+.esqueleto { display: grid; gap: .75rem; }
+.esqueleto i { height: 3.5rem; border-radius: .75rem; background: var(--traco); opacity: .55; }
+.esqueleto .e-dias { height: 4rem; }
+.esqueleto .e-cartao { height: 16rem; border-radius: 1.25rem; }
+@media (prefers-reduced-motion: no-preference) { .esqueleto i { animation: pulsar 1.2s ease-in-out infinite alternate; } }
+@keyframes pulsar { to { opacity: .25; } }
+/* Segura o texto de leitor de tela dentro da faixa que rola. */
+.dias a, .chips > *, .ranking a { position: relative; }

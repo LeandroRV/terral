@@ -19,13 +19,14 @@ export function telaPico(tela, dados, id, diaPedido, origem = '/') {
   }
   const dia = dias.find((d) => d.data === diaPedido) ?? dias[0];
   const { horas, janela, semPrevisao, acima } = analisar(pico, dia, lerPerfil());
+  const notaDoDia = (data) => analisar(pico, dias.find((d) => d.data === data), lerPerfil()).janela?.nota ?? null;
   const agora = agoraEmFloripa();
   const horaInicial = janela?.melhorHora ?? (dia.data === agora.data ? agora.hora : 9);
 
   tela.innerHTML = `
     <a class="voltar" href="#${origem}?dia=${dia.data}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Voltar</a>
     ${avisoDeConexao(dados)}
-    ${seletorDeDias(dias, dia.data, `/pico/${id}`)}
+    ${seletorDeDias(dias, dia.data, `/pico/${id}`, notaDoDia)}
     ${avisoDeTendencia(dia.data)}
     <div class="titulo"><h1>${pico.nome}</h1>
       <button type="button" class="favorito" aria-pressed="false">${ESTRELA}<span>Favoritar</span></button></div>
