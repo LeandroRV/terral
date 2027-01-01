@@ -1,5 +1,6 @@
 import { avaliar, tipoDeVento } from '../nucleo/nota.js';
 import { faltaPrevisao, melhorJanela } from '../nucleo/janela.js';
+import { acimaDoNivel, podeDestacar } from '../nucleo/nivel.js';
 import { horarios } from '../perfil.js';
 import { agoraEmFloripa } from '../dados/api.js';
 
@@ -8,8 +9,7 @@ export const decimal = (v) => (v === null ? '–' : v.toFixed(1).replace('.', ',
 export const inteiro = (v, unidade = '') => (v === null ? '–' : `${Math.round(v)}${unidade}`);
 
 export function nomeDoDia(data, curto = false) {
-  const hoje = agoraEmFloripa().data;
-  const passo = Math.round((Date.parse(data) - Date.parse(hoje)) / 864e5);
+  const passo = passoDoDia(data);
   if (passo === 0) return 'Hoje';
   if (passo === 1) return 'Amanhã';
   const nome = new Intl.DateTimeFormat('pt-BR', { weekday: curto ? 'short' : 'long', timeZone: 'UTC' })
@@ -35,7 +35,7 @@ export function analisar(pico, dia, perfil) {
   };
   const janela = melhorJanela(horas, limites);
   const melhor = janela ? horas.find((h) => h.hora === janela.melhorHora) : null;
-  return { pico, horas, janela, melhor, semPrevisao: faltaPrevisao(horas, limites) };
+  return { pico, horas, janela, melhor, acima: acimaDoNivel(pico, perfil), podeDestacar: podeDestacar(pico, perfil), semPrevisao: faltaPrevisao(horas, limites) };
 }
 
 export const seletorDeDias = (dias, escolhido, base) => `
@@ -43,11 +43,28 @@ export const seletorDeDias = (dias, escolhido, base) => `
     ${dias.map((d) => `<a href="#${base}?dia=${d.data}" ${d.data === escolhido ? 'aria-current="date"' : ''}>${nomeDoDia(d.data, true)}</a>`).join('')}
   </nav>`;
 
-export function estadoDosDados({ em, antiga }) {
-  const quando = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(em);
-  return `<p class="estado ${antiga ? 'antiga' : ''}">${antiga ? `Sem conexão. Previsão de ${quando}.` : `Previsão de ${quando}.`}
-    <button type="button" class="ligacao" data-atualizar>Atualizar</button></p>`;
+const DIAS_CONFIAVEIS = 5;
+const passoDoDia = (data) => Math.round((Date.parse(data) - Date.parse(agoraEmFloripa().data)) / 864e5);
+/** Longe de hoje, a previsão indica só a direção das coisas. */
+export const ehTendencia = (data) => passoDoDia(data) >= DIAS_CONFIAVEIS;
+export const avisoDeTendencia = (data) => (ehTendencia(data)
+  ? '<p class="tendencia"><strong>Tendência.</strong> Este dia está longe, e a previsão ainda pode mudar bastante.</p>' : '');
+
+const momento = (em) => new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(em);
+function idade(em) {
+  const horas = Math.floor((Date.now() - em) / 36e5);
+  if (horas < 1) return 'há menos de 1 hora';
+  if (horas < 48) return `há ${horas} ${horas === 1 ? 'hora' : 'horas'}`;
+  return `há ${Math.floor(horas / 24)} dias`;
 }
+
+/** Previsão velha muda a decisão de sair: o aviso vem antes de tudo. */
+export const avisoDeConexao = ({ em, antiga }) => (antiga ? `<div class="sem-conexao" role="status">
+  <p><strong>Não deu para atualizar.</strong> Previsão de ${momento(em)}, ${idade(em)}.</p>
+  <button type="button" data-atualizar>Atualizar</button></div>` : '');
+
+export const estadoDosDados = ({ em, antiga }) => (antiga ? '' : `<p class="estado">Previsão de ${momento(em)}.
+  <button type="button" class="ligacao" data-atualizar>Atualizar</button></p>`);
 
 export const ligarAtualizar = (tela) => tela.querySelector('[data-atualizar]')
   ?.addEventListener('click', () => tela.dispatchEvent(new CustomEvent('terral:atualizar')));

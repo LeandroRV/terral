@@ -29,3 +29,8 @@ test('favorito sem janela continua no carrossel; dia sem janela alguma fica vazi
 test('favorito que não existe mais é ignorado', () => {
   assert.deepEqual(ids(montarDestaques([a('x', 7)], ['antigo'])), ['x']);
 });
+test('quem não pode ser destaque não vira o melhor do dia, mas segue como favorito', () => {
+  const dificil = { ...a('dificil', 9), podeDestacar: false };
+  assert.deepEqual(ids(montarDestaques([dificil, a('x', 6)], ['dificil'])), ['x', 'dificil']);
+  assert.deepEqual(montarDestaques([dificil], []), []);
+});

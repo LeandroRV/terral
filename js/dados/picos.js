@@ -10,6 +10,7 @@
 //   ondas, ventos: as direções como a fonte lista, só para mostrar na ficha
 //   exposicao: quanto do mar aberto chega à praia (0 a 1). Estimativa a calibrar
 //   mare:      'baixa', 'alta' ou null quando não há preferência conhecida
+//   trilha:    'curta' ou 'longa' quando o acesso é a pé; longe: fora da Grande Florianópolis
 //   nivel, frequencia: como a fonte classifica, ou null
 //   confirmado: false = ficha ainda não confirmada ou com fontes em conflito
 // O que cada fonte diz está em docs/fontes.md.
@@ -66,6 +67,7 @@ export const PICOS = [
     nivel: 'iniciante', frequencia: 'regular', perigos: 'Costuma ter bastante gente na água', fonte: AINA,
     nota: 'Onda fácil, boa para começar.' },
   { id: 'galheta', nome: 'Galheta', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.592, -48.427], acesso: [-27.60311, -48.43524], mar: MAR.leste,
+    trilha: 'curta',
     comoChegar: 'A navegação leva ao estacionamento da Mole. De lá, siga pela trilha.',
     swell: 67, ondas: 'L e NE', terral: 292, ventos: 'O e NO', exposicao: 1, mare: null, confirmado: false,
     nivel: 'avançado', frequencia: 'regular', perigos: null, fonte: AINA,
@@ -101,11 +103,13 @@ export const PICOS = [
     nivel: 'intermediário', frequencia: 'pouco frequente', perigos: null, fonte: AINA,
     nota: 'Praia de tombo, melhor na virada da maré. Flat na maior parte dos dias.' },
   { id: 'matadeiro', nome: 'Matadeiro', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.755, -48.499], acesso: [-27.75206, -48.50234], mar: MAR.sul,
+    trilha: 'curta',
     comoChegar: 'A navegação leva ao começo do caminho, na Armação. De lá, siga a pé.',
     swell: 67, ondas: 'L e NE', terral: 202, ventos: 'S e SO', exposicao: 0.85, mare: null, confirmado: false,
     nivel: 'iniciante', frequencia: 'regular', perigos: 'Correntes perigosas', fonte: AINA,
     nota: 'Acesso por trilha a partir da Armação. As fontes discordam da ondulação ideal.' },
   { id: 'lagoinha-do-leste', nome: 'Lagoinha do Leste', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.775, -48.487], acesso: [-27.77899, -48.50625], mar: MAR.sul,
+    trilha: 'longa',
     comoChegar: 'A navegação leva ao começo da trilha, no Pântano do Sul. Não se chega de carro à praia.',
     swell: 90, ondas: 'SE, L e NE', terral: 247, ventos: 'O e SO', exposicao: 1, mare: null, confirmado: true,
     nivel: 'intermediário', frequencia: 'regular', perigos: 'Correntes fortes e fundo raso no canto direito', fonte: AINA,
@@ -120,6 +124,7 @@ export const PICOS = [
     nivel: 'intermediário', frequencia: 'pouco frequente', perigos: null, fonte: AINA,
     nota: 'Precisa de ondulação pesada de sul.' },
   { id: 'naufragados', nome: 'Naufragados', cidade: 'Florianópolis', regiao: 'floripa', praia: [-27.834, -48.565], acesso: [-27.81632, -48.561], mar: MAR.naufragados,
+    trilha: 'longa',
     comoChegar: 'A navegação leva ao começo da trilha, na Caieira da Barra do Sul. Não se chega de carro à praia.',
     swell: 180, ondas: 'S', terral: 337, ventos: 'N e NO', exposicao: 0.8, mare: null, confirmado: false,
     nivel: 'avançado', frequencia: 'regular', perigos: 'Onda forte e rápida', fonte: AINA,
@@ -135,6 +140,7 @@ export const PICOS = [
     nivel: 'iniciante a intermediário', frequencia: null, perigos: null, fonte: WM + 'palhoca/praia-da-pinheira',
     nota: ESTIMADA + ' A ondulação vem do WaveMaster AI; o vento ainda é estimado.' },
   { id: 'ferrugem-norte', nome: 'Ferrugem Norte', cidade: 'Garopaba', regiao: 'metropolitana', praia: [-28.077, -48.626], acesso: [-28.07626, -48.62747], mar: MAR.garopaba,
+    longe: true,
     swell: 112, ondas: 'L e SE', terral: 270, ventos: 'O', exposicao: 0.9, mare: null, confirmado: false,
     nivel: 'intermediário a avançado', frequencia: null, perigos: 'Correnteza forte junto às pedras com mar grande', fonte: WM + 'garopaba/ferrugem-norte',
     nota: 'Canto esquerdo da Ferrugem, com direitas junto ao costão.' },
